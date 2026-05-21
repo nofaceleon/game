@@ -1738,6 +1738,7 @@ canvas#wheel {
   .history-section { max-height: 190px; }
 }
 </style>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -1901,112 +1902,103 @@ window.addEventListener('resize', () => {
   initStars();
 });
 
-// ==================== 数据模型 ====================
-const STORAGE_KEY = 'lucky_wheel_prizes';
-const HISTORY_KEY = 'lucky_wheel_history';
-const STATS_KEY = 'lucky_wheel_stats';
-const TITLE_KEY = 'lucky_wheel_title';
-const THEME_KEY = 'lucky_wheel_theme_version';
-const THEME_VERSION = 'ios_liquid_glass_v2';
+// ==================== Supabase 数据层 ====================
+// 注册 https://supabase.com → 新建项目 → Settings → API 获取以下值
+const SUPABASE_URL = 'https://ncwexejltwnnbhcwlkkw.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_BpjMZ36MV-I05s1SOX5s7g_y_hZY0uI';
 
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+async function dbGet() {
+  const { data } = await sb.from('game_data').select('payload').eq('id', 1).maybeSingle();
+  return data?.payload || null;
+}
+
+async function dbSet(payload) {
+  await sb.from('game_data').upsert({ id: 1, payload });
+}
+
+// ==================== 默认数据 ====================
 const DEFAULT_TITLE = '幸运大转盘';
 
 const LIQUID_PRIZE_COLORS = [
-  '#bae6fd',
-  '#ddd6fe',
-  '#fbcfe8',
-  '#bbf7d0',
-  '#fef3c7',
-  '#dbeafe',
+  '#bae6fd','#ddd6fe','#fbcfe8','#bbf7d0','#fef3c7','#dbeafe',
 ];
 
 const DEFAULT_PRIZES = [
   { name: '一等奖 iPhone', color: LIQUID_PRIZE_COLORS[0], weight: 1 },
   { name: '二等奖 耳机',   color: LIQUID_PRIZE_COLORS[1], weight: 3 },
   { name: '三等奖 优惠券', color: LIQUID_PRIZE_COLORS[2], weight: 6 },
-  { name: '谢谢参与',      color: LIQUID_PRIZE_COLORS[3], weight: 15 },
-  { name: '幸运奖 贴纸',   color: LIQUID_PRIZE_COLORS[4], weight: 8 },
-  { name: '再来一次',      color: LIQUID_PRIZE_COLORS[5], weight: 4 },
+  { name: '谢谢参与',     color: LIQUID_PRIZE_COLORS[3], weight: 15 },
+  { name: '幸运奖 贴纸',  color: LIQUID_PRIZE_COLORS[4], weight: 8 },
+  { name: '再来一次',     color: LIQUID_PRIZE_COLORS[5], weight: 4 },
 ];
 
-function applyLiquidPrizeColors(list) {
-  return list.map((p, i) => ({ ...p, color: LIQUID_PRIZE_COLORS[i % LIQUID_PRIZE_COLORS.length] }));
+function defaultPayload() {
+  return {
+    prizes: DEFAULT_PRIZES.map(p => ({ ...p })),
+    history: [],
+    stats: { total: 0, wins: 0 },
+    title: DEFAULT_TITLE,
+  };
 }
 
-function markThemeVersion() {
+// ==================== 异步加载全部数据（含旧 localStorage 迁移） ====================
+async function loadAllData() {
+  const remote = await dbGet();
+  if (remote && Array.isArray(remote.prizes) && remote.prizes.length >= 2) {
+    prizes = remote.prizes;
+    history = remote.history || [];
+    stats = remote.stats || { total: 0, wins: 0 };
+    customTitle = remote.title || DEFAULT_TITLE;
+    return;
+  }
+  const fallback = defaultPayload();
+  prizes = migrateLocal('lucky_wheel_prizes', fallback.prizes);
+  history = migrateLocal('lucky_wheel_history', fallback.history);
+  stats = migrateLocal('lucky_wheel_stats', fallback.stats);
+  customTitle = migrateLocalString('lucky_wheel_title', DEFAULT_TITLE);
+  dbSet({ prizes, history, stats, title: customTitle });
+}
+
+function migrateLocal(key, fallback) {
   try {
-    localStorage.setItem(THEME_KEY, THEME_VERSION);
-  } catch (_) {}
-}
-
-function loadPrizes() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const arr = JSON.parse(raw);
-      if (Array.isArray(arr) && arr.length >= 2) {
-        if (localStorage.getItem(THEME_KEY) === THEME_VERSION) return arr;
-
-        const themed = applyLiquidPrizeColors(arr);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(themed));
-        markThemeVersion();
-        return themed;
-      }
-    }
-  } catch (_) {}
-  markThemeVersion();
-  return DEFAULT_PRIZES.map(p => ({ ...p }));
-}
-
-function savePrizes(prizes) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(prizes));
-  markThemeVersion();
-}
-
-function loadHistory() {
-  try {
-    const raw = localStorage.getItem(HISTORY_KEY);
+    const raw = localStorage.getItem(key);
     if (raw) {
       const arr = JSON.parse(raw);
       if (Array.isArray(arr)) return arr;
     }
   } catch (_) {}
-  return [];
+  return fallback;
 }
 
-function saveHistory(history) {
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 50)));
-}
-
-function loadStats() {
+function migrateLocalString(key, fallback) {
   try {
-    const raw = localStorage.getItem(STATS_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (_) {}
-  return { total: 0, wins: 0 };
-}
-
-function saveStats(stats) {
-  localStorage.setItem(STATS_KEY, JSON.stringify(stats));
-}
-
-function loadTitle() {
-  try {
-    const raw = localStorage.getItem(TITLE_KEY);
+    const raw = localStorage.getItem(key);
     if (raw && raw.trim()) return raw;
   } catch (_) {}
-  return DEFAULT_TITLE;
+  return fallback;
 }
 
-function saveTitle(title) {
-  localStorage.setItem(TITLE_KEY, title);
+// ==================== 持久化（防抖自动同步） ====================
+let _saveTimer = null;
+function debouncedSave() {
+  if (_saveTimer) clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(() => {
+    dbSet({ prizes, history, stats, title: customTitle });
+  }, 300);
 }
+
+function savePrizes(p) { prizes = p; debouncedSave(); }
+function saveHistory(h) { history = h; debouncedSave(); }
+function saveStats(s) { stats = s; debouncedSave(); }
+function saveTitle(t) { customTitle = t; debouncedSave(); }
 
 // ==================== 状态 ====================
-let prizes = loadPrizes();
-let history = loadHistory();
-let stats = loadStats();
-let customTitle = loadTitle();
+let prizes = [];
+let history = [];
+let stats = { total: 0, wins: 0 };
+let customTitle = DEFAULT_TITLE;
 let isSpinning = false;
 let currentAngle = 0;
 let animationId = null;
@@ -2722,12 +2714,27 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ==================== 初始化 ====================
-function init() {
+async function init() {
+  await loadAllData();
   titleEl.textContent = customTitle;
   resizeWheel();
   drawWheel(currentAngle);
   renderHistory();
   updateStats();
+  // 每 15 秒同步其他用户的更改
+  setInterval(async () => {
+    if (adminPanel.classList.contains('open')) return;
+    const remote = await dbGet();
+    if (!remote || !Array.isArray(remote.prizes) || remote.prizes.length < 2) return;
+    prizes = remote.prizes;
+    history = remote.history || [];
+    stats = remote.stats || { total: 0, wins: 0 };
+    customTitle = remote.title || DEFAULT_TITLE;
+    titleEl.textContent = customTitle;
+    drawWheel(currentAngle);
+    renderHistory();
+    updateStats();
+  }, 15000);
 }
 
 init();
