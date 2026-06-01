@@ -569,11 +569,13 @@ canvas#wheel {
 .history-item:hover { background: rgba(255,255,255,.03); }
 .history-item .name {
   color: #fff;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.history-item .name .dot {
+.history-item > .dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -972,7 +974,7 @@ canvas#wheel {
 
 .history-section {
   width: min(290px, 100%);
-  max-height: none;
+  height: min(540px, calc(100vh - 220px));
   border-radius: var(--radius-lg);
   padding: 20px;
   overflow: hidden;
@@ -994,6 +996,7 @@ canvas#wheel {
 
 #historyList {
   min-height: 0;
+  flex: 1 1 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -1014,6 +1017,7 @@ canvas#wheel {
 }
 
 .history-item {
+  flex-shrink: 0;
   padding: 10px 11px;
   color: var(--text-muted);
   border: 1px solid transparent;
@@ -1737,6 +1741,117 @@ canvas#wheel {
   .history-section { border-radius: 28px; }
   .history-section { max-height: 190px; }
 }
+
+/* ===== STATS BUTTON (in history h3) ===== */
+.history-section h3 { position: relative; }
+.btn-stats-text {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px 12px;
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .2s;
+  font-family: var(--font);
+}
+.btn-stats-text:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+/* ===== STATS DIALOG ===== */
+.stats-summary {
+  font-size: .82rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+  margin-bottom: 10px;
+  letter-spacing: .02em;
+}
+.stats-summary .num {
+  color: var(--primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+  max-height: 320px;
+  overflow-y: auto;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  overflow: hidden auto;
+}
+.stats-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  font-size: .88rem;
+  border-bottom: 1px solid var(--line);
+  transition: background .2s;
+}
+.stats-item:last-child { border-bottom: none; }
+.stats-item:hover { background: rgba(127,127,127,.08); }
+.stats-item .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.stats-item .name {
+  flex: 1;
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.stats-item .count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: .82rem;
+}
+.stats-item .percent {
+  min-width: 52px;
+  text-align: right;
+  color: var(--primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: .85rem;
+}
+.stats-empty {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 24px 8px;
+  font-size: .85rem;
+}
+
+@media (max-width: 680px) {
+  .stats-list { max-height: 240px; }
+  .stats-item { padding: 9px 10px; font-size: .82rem; }
+  .stats-item .percent { min-width: 44px; }
+  #statsDialog {
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+  }
+  #statsDialog .confirm-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
 </style>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 </head>
@@ -1777,7 +1892,7 @@ canvas#wheel {
   </div>
 
   <div class="history-section" id="historyWrap">
-    <h3>中奖记录 <button class="btn-clear-history" id="btnClearHistory" title="清空记录">×</button></h3>
+    <h3>中奖记录 <button class="btn-clear-history" id="btnClearHistory" title="清空记录">×</button><button class="btn-stats-text" id="btnShowStats">统计</button></h3>
     <div id="historyList"><span class="history-empty">暂无记录</span></div>
   </div>
 </div>
@@ -1805,6 +1920,19 @@ canvas#wheel {
   <div class="confirm-footer">
     <button class="confirm-btn confirm-btn-cancel" id="confirmCancel">取消</button>
     <button class="confirm-btn confirm-btn-danger" id="confirmOk">确定清空</button>
+  </div>
+</div>
+
+<div class="confirm-overlay" id="statsOverlay"></div>
+<div class="confirm-dialog" id="statsDialog">
+  <div class="confirm-body">
+    <span class="confirm-icon">📊</span>
+    <div class="confirm-title">中奖统计</div>
+    <div class="stats-summary" id="statsSummary"></div>
+    <div id="statsList" class="stats-list"></div>
+  </div>
+  <div class="confirm-footer">
+    <button class="confirm-btn confirm-btn-cancel" id="statsClose">关闭</button>
   </div>
 </div>
 
@@ -2015,6 +2143,12 @@ const toastProgress = document.getElementById('toastProgress');
 const toastCloseBtn = document.getElementById('toastCloseBtn');
 const historyList = document.getElementById('historyList');
 const btnClearHistory = document.getElementById('btnClearHistory');
+const btnShowStats = document.getElementById('btnShowStats');
+const statsDialog = document.getElementById('statsDialog');
+const statsOverlay = document.getElementById('statsOverlay');
+const statsClose = document.getElementById('statsClose');
+const statsListEl = document.getElementById('statsList');
+const statsSummaryEl = document.getElementById('statsSummary');
 const adminPanel = document.getElementById('adminPanel');
 const backdrop = document.getElementById('backdrop');
 const btnAdmin = document.getElementById('btnAdmin');
@@ -2394,9 +2528,12 @@ function showResult(prize, index) {
 }
 
 function addHistory(prize) {
+  const d = new Date();
+  const date = d.toLocaleDateString('zh-CN');
+  const time = d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
   const entry = {
     name: prize.name,
-    time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    time: `${date} ${time}`
   };
   history.unshift(entry);
   if (history.length > 30) history.length = 30;
@@ -2413,10 +2550,56 @@ function renderHistory() {
     const prize = prizes.find(p => p.name === h.name);
     const color = prize ? prize.color : '#888';
     return `<div class="history-item">
-      <span class="name"><span class="dot" style="background:${color}"></span>${escHtml(h.name)}</span>
+      <span class="dot" style="background:${color}"></span>
+      <span class="name">${escHtml(h.name)}</span>
       <span class="time">${h.time}</span>
     </div>`;
   }).join('');
+}
+
+function showStats() {
+  const counts = new Map();
+  for (const h of history) {
+    counts.set(h.name, (counts.get(h.name) || 0) + 1);
+  }
+
+  const ordered = prizes.map(p => ({
+    name: p.name,
+    color: p.color,
+    count: counts.get(p.name) || 0
+  }));
+  for (const [name, count] of counts) {
+    if (!prizes.find(p => p.name === name)) {
+      ordered.push({ name, color: '#888', count });
+    }
+  }
+  ordered.sort((a, b) => b.count - a.count);
+  const total = history.length;
+
+  if (total === 0) {
+    statsSummaryEl.innerHTML = '共 <span class="num">0</span> 条记录';
+    statsListEl.innerHTML = '<div class="stats-empty">暂无中奖记录</div>';
+  } else {
+    const distinct = ordered.filter(p => p.count > 0).length;
+    statsSummaryEl.innerHTML = `共 <span class="num">${total}</span> 次 · <span class="num">${distinct}</span> 种奖项`;
+    statsListEl.innerHTML = ordered.filter(p => p.count > 0).map(p => {
+      const pct = (p.count / total * 100).toFixed(1);
+      return `<div class="stats-item">
+        <span class="dot" style="background:${p.color}"></span>
+        <span class="name">${escHtml(p.name)}</span>
+        <span class="count">${p.count} 次</span>
+        <span class="percent">${pct}%</span>
+      </div>`;
+    }).join('');
+  }
+
+  statsOverlay.classList.add('show');
+  statsDialog.classList.add('show');
+}
+
+function hideStats() {
+  statsOverlay.classList.remove('show');
+  statsDialog.classList.remove('show');
 }
 
 function showConfirm() {
@@ -2703,12 +2886,16 @@ btnAdd.addEventListener('click', addPrize);
 btnEqual.addEventListener('click', equalizeWeights);
 btnSave.addEventListener('click', saveAndClose);
 btnClearHistory.addEventListener('click', clearHistory);
+btnShowStats.addEventListener('click', showStats);
+statsClose.addEventListener('click', hideStats);
+statsOverlay.addEventListener('click', hideStats);
 toastCloseBtn.addEventListener('click', hideToast);
 toastOverlay.addEventListener('click', hideToast);
 
 document.addEventListener('keydown', (e) => {
   if (e.code === 'Escape') {
     if (toast.classList.contains('show')) hideToast();
+    else if (statsDialog.classList.contains('show')) hideStats();
     else if (adminPanel.classList.contains('open')) closeAdmin();
   }
 });
