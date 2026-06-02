@@ -2557,6 +2557,306 @@ canvas#wheel {
   #feedHistoryList { max-height: 130px; }
   .feed-history-item { padding: 8px 9px; }
 }
+
+/* ===== SHOP MODULE ===== */
+.main-wrap {
+  max-width: min(100%, 1540px);
+}
+
+.shop-section {
+  flex-shrink: 0;
+  width: min(320px, 100%);
+  min-height: 540px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255,255,255,.62);
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.68), rgba(255,255,255,.28) 46%, rgba(255,255,255,.18)),
+    rgba(255,255,255,.28);
+  box-shadow:
+    var(--shadow),
+    inset 0 1px 1px rgba(255,255,255,.82),
+    inset 0 -1px 1px rgba(255,255,255,.25);
+  backdrop-filter: blur(34px) saturate(180%);
+  -webkit-backdrop-filter: blur(34px) saturate(180%);
+  image-rendering: auto;
+}
+
+.shop-section::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.76), transparent 34%, rgba(255,255,255,.18) 70%, transparent),
+    radial-gradient(circle at 28% 16%, rgba(255,255,255,.78), transparent 28%);
+  opacity: .48;
+}
+
+.shop-section::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: 26px;
+  border: 1px solid rgba(255,255,255,.28);
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16);
+}
+
+.shop-section > * {
+  position: relative;
+  z-index: 2;
+}
+
+.shop-head {
+  margin-top: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.shop-eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: .68rem;
+  font-weight: 850;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.shop-title {
+  display: block;
+  color: var(--text);
+  font-size: 1.28rem;
+  font-weight: 900;
+  letter-spacing: -.02em;
+}
+
+.shop-seal {
+  min-width: 58px;
+  height: 34px;
+  padding: 0 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--primary);
+  background: rgba(255,255,255,.34);
+  border: 1px solid rgba(255,255,255,.58);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.58);
+  font-size: .74rem;
+  font-weight: 850;
+}
+
+.shop-scene {
+  height: 224px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border: 1px solid rgba(255,255,255,.46);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 28% 22%, rgba(0,122,255,.13), transparent 32%),
+    radial-gradient(circle at 76% 28%, rgba(255,45,85,.11), transparent 30%),
+    radial-gradient(circle at 50% 82%, rgba(52,199,89,.12), transparent 34%),
+    rgba(255,255,255,.2);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.52),
+    inset 0 -1px 1px rgba(255,255,255,.18);
+}
+
+.shop-preview {
+  width: min(236px, calc(100% - 34px));
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.shop-product-card {
+  min-height: 74px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,.58);
+  background: rgba(255,255,255,.34);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.58), 0 12px 28px rgba(31,41,55,.08);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+}
+
+.shop-product-card:nth-child(1) { grid-row: span 2; min-height: 160px; }
+
+.shop-product-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.72), rgba(255,255,255,.12)),
+    linear-gradient(135deg, var(--shop-color-a), var(--shop-color-b));
+  box-shadow: 0 12px 28px var(--shop-glow), inset 0 1px 1px rgba(255,255,255,.62);
+}
+
+.shop-product-card:nth-child(1) .shop-product-icon { width: 56px; height: 56px; border-radius: 20px; }
+.shop-product-card:nth-child(1) { --shop-color-a: #0a84ff; --shop-color-b: #af52de; --shop-glow: rgba(0,122,255,.22); }
+.shop-product-card:nth-child(2) { --shop-color-a: #34c759; --shop-color-b: #64d2ff; --shop-glow: rgba(52,199,89,.18); }
+.shop-product-card:nth-child(3) { --shop-color-a: #ff9f0a; --shop-color-b: #ff2d55; --shop-glow: rgba(255,159,10,.18); }
+
+.shop-product-line {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(30,41,59,.12);
+}
+
+.shop-product-line + .shop-product-line {
+  width: 68%;
+  height: 6px;
+  background: rgba(30,41,59,.08);
+}
+
+.shop-message {
+  padding: 16px 14px;
+  color: var(--text-muted);
+  border: 1px solid rgba(255,255,255,.5);
+  border-radius: 22px;
+  background: rgba(255,255,255,.3);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.52);
+  font-size: .86rem;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.shop-message strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.shop-tips {
+  display: block;
+  margin-top: auto;
+  color: var(--text-muted);
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
+.shop-tips span {
+  display: block;
+  padding: 9px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.42);
+  background: rgba(255,255,255,.22);
+  text-align: center;
+}
+
+@media (min-width: 1360px) {
+  .main-wrap {
+    gap: clamp(14px, 1.25vw, 18px);
+  }
+
+  .shop-section {
+    width: 320px;
+  }
+
+  .wheel-wrapper {
+    width: clamp(300px, 25vw, 380px);
+    height: clamp(300px, 25vw, 380px);
+  }
+
+  .wheel-section {
+    padding: 18px;
+  }
+
+  .pet-section {
+    width: 250px;
+  }
+
+  .history-section {
+    width: 250px;
+  }
+
+  .shop-section,
+  .pet-section,
+  .history-section {
+    height: 540px;
+    min-height: 540px;
+  }
+}
+
+@media (max-width: 1359px) {
+  .main-wrap {
+    max-width: 860px;
+    flex-wrap: wrap;
+  }
+
+  .wheel-section { order: 1; }
+  .shop-section { order: 2; }
+  .pet-section { order: 3; }
+  .history-section { order: 4; }
+
+  .wheel-section {
+    flex: 1 1 100%;
+  }
+
+  .shop-section {
+    flex: 1 1 calc(50% - 12px);
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+  }
+
+  .pet-section {
+    flex: 1 1 calc(50% - 12px);
+  }
+
+  .history-section {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 900px) {
+  .wheel-section,
+  .shop-section {
+    width: 100%;
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+
+  .pet-section,
+  .history-section {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 680px) {
+  .shop-section {
+    padding: 14px;
+    box-shadow:
+      var(--shadow),
+      inset 0 1px 1px rgba(255,255,255,.78),
+      inset 0 -1px 1px rgba(255,255,255,.22);
+  }
+
+  .shop-head { margin-top: 0; }
+  .shop-scene { height: 204px; }
+  .shop-preview { width: min(238px, calc(100% - 24px)); }
+  .shop-tips { margin-top: 0; }
+}
 </style>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 </head>
@@ -2570,6 +2870,42 @@ canvas#wheel {
 </div>
 
 <div class="main-wrap">
+  <div class="shop-section" id="shopSection" aria-label="商城模块">
+    <div class="shop-head">
+      <div>
+        <span class="shop-eyebrow">Shop Preview</span>
+        <span class="shop-title">商城</span>
+      </div>
+      <span class="shop-seal">Soon</span>
+    </div>
+    <div class="shop-scene" aria-hidden="true">
+      <div class="shop-preview">
+        <span class="shop-product-card">
+          <span class="shop-product-icon"></span>
+          <span>
+            <span class="shop-product-line"></span>
+            <span class="shop-product-line"></span>
+          </span>
+        </span>
+        <span class="shop-product-card">
+          <span class="shop-product-icon"></span>
+          <span class="shop-product-line"></span>
+        </span>
+        <span class="shop-product-card">
+          <span class="shop-product-icon"></span>
+          <span class="shop-product-line"></span>
+        </span>
+      </div>
+    </div>
+    <div class="shop-message">
+      <strong>商城建设中...</strong>
+      更多内容即将开放。
+    </div>
+    <div class="shop-tips">
+      <span>敬请期待</span>
+    </div>
+  </div>
+
   <div class="wheel-section">
     <div class="wheel-wrapper">
       <div class="pointer">
