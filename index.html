@@ -1852,6 +1852,645 @@ canvas#wheel {
     overflow-y: auto;
   }
 }
+
+/* ===== PIXEL PET SYSTEM ===== */
+.main-wrap { max-width: 1240px; }
+
+.pet-section {
+  flex-shrink: 0;
+  width: min(284px, 100%);
+  min-height: 540px;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.68), rgba(255,255,255,.25) 56%, rgba(255,255,255,.16)),
+    var(--surface);
+  border: 1px solid rgba(255,255,255,.62);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    var(--shadow),
+    inset 0 1px 1px rgba(255,255,255,.82),
+    inset 0 -1px 1px rgba(255,255,255,.22);
+  backdrop-filter: blur(34px) saturate(180%);
+  -webkit-backdrop-filter: blur(34px) saturate(180%);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.pet-section::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 28% 16%, rgba(255,255,255,.78), transparent 28%),
+    linear-gradient(135deg, rgba(255,255,255,.62), transparent 35%, rgba(255,255,255,.18) 70%, transparent);
+  opacity: .5;
+}
+.pet-section > * { position: relative; z-index: 1; }
+.pet-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pet-eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text-muted);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.pet-name-display {
+  display: block;
+  color: var(--text);
+  font-size: 1.2rem;
+  font-weight: 850;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pet-mood-badge {
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.34);
+  border: 1px solid rgba(255,255,255,.58);
+  color: var(--primary);
+  font-size: .75rem;
+  font-weight: 760;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.58);
+}
+.pet-stage {
+  position: relative;
+  height: 264px;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 50% 70%, rgba(255,255,255,.62), transparent 34%),
+    radial-gradient(circle at 30% 22%, rgba(0,122,255,.13), transparent 34%),
+    radial-gradient(circle at 74% 20%, rgba(255,45,85,.11), transparent 32%),
+    rgba(255,255,255,.2);
+  border: 1px solid rgba(255,255,255,.46);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.52);
+}
+.pet-stage::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 34px;
+  height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(15,23,42,.16), transparent 72%);
+  transform: scaleX(.86);
+  animation: petShadowPulse 3.2s ease-in-out infinite;
+}
+.pet-stage::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #facc15;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow:
+    -26px 8px 0 #fbbf24,
+    -14px -10px 0 #fde68a,
+    12px 6px 0 #f97316,
+    26px -8px 0 #fb7185,
+    34px 10px 0 #fef3c7;
+}
+.pet-pixel-wrap {
+  width: 176px;
+  height: 176px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: 50% 86%;
+  animation: petBreathe 3.2s ease-in-out infinite;
+  filter: drop-shadow(0 18px 20px rgba(15,23,42,.16));
+}
+.pet-pixel-grid {
+  --pet-pixel: 8px;
+  display: grid;
+  grid-template-columns: repeat(22, var(--pet-pixel));
+  grid-template-rows: repeat(22, var(--pet-pixel));
+  width: calc(22 * var(--pet-pixel));
+  height: calc(22 * var(--pet-pixel));
+  transform-origin: 50% 82%;
+  image-rendering: pixelated;
+}
+.pet-pixel {
+  width: var(--pet-pixel);
+  height: var(--pet-pixel);
+  background: var(--pixel-color);
+  border-radius: 1.5px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255,255,255,.24),
+    inset -1px -1px 0 rgba(15,23,42,.12);
+}
+.pet-spark {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold-light);
+  box-shadow: 0 0 16px rgba(255,204,0,.75);
+  opacity: 0;
+  transform: scale(.2);
+  pointer-events: none;
+}
+.pet-spark::before,
+.pet-spark::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 17px;
+  height: 2px;
+  border-radius: 999px;
+  background: inherit;
+  transform: translate(-50%, -50%);
+}
+.pet-spark::after { transform: translate(-50%, -50%) rotate(90deg); }
+.pet-spark-1 { left: 40px; top: 54px; animation: petSparkle 3s ease-in-out .4s infinite; }
+.pet-spark-2 { right: 42px; top: 70px; animation: petSparkle 3.6s ease-in-out 1.2s infinite; }
+.pet-spark-3 { left: 60px; bottom: 62px; animation: petSparkle 3.4s ease-in-out 2s infinite; }
+.pet-zzz {
+  position: absolute;
+  right: 38px;
+  top: 50px;
+  color: var(--primary);
+  font-weight: 850;
+  font-size: .9rem;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+.pet-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 10px) scale(.9);
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.7);
+  border: 1px solid rgba(255,255,255,.82);
+  color: var(--text);
+  font-size: .78rem;
+  font-weight: 760;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 10px 28px rgba(15,23,42,.12);
+}
+.pet-bubble.show { animation: petBubble 1.8s ease both; }
+.pet-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.pet-progress-head,
+.pet-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: .78rem;
+}
+.pet-progress-head strong {
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+.pet-bar {
+  height: 13px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255,255,255,.28);
+  border: 1px solid rgba(255,255,255,.54);
+  box-shadow: inset 0 1px 1px rgba(15,23,42,.08);
+}
+.pet-bar-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff2d55, #ffcc00, #34c759);
+  box-shadow: 0 0 18px rgba(52,199,89,.28);
+  transition: width .8s cubic-bezier(.22,1,.36,1), filter .35s;
+}
+.pet-meta {
+  align-items: flex-start;
+  line-height: 1.4;
+}
+.pet-meta span:last-child {
+  text-align: right;
+  max-width: 128px;
+}
+.pet-status-card {
+  padding: 11px 12px;
+  border-radius: 18px;
+  background: rgba(255,255,255,.28);
+  border: 1px solid rgba(255,255,255,.5);
+  color: var(--text-muted);
+  font-size: .78rem;
+  line-height: 1.55;
+}
+.pet-status-card strong { color: var(--text); }
+
+.pet-state-starving .pet-pixel-wrap {
+  animation: petWeak 2.2s ease-in-out infinite;
+  filter: grayscale(.25) drop-shadow(0 14px 18px rgba(15,23,42,.14));
+}
+.pet-state-hungry .pet-pixel-wrap { animation: petHungry 3.5s ease-in-out infinite; }
+.pet-state-normal .pet-pixel-wrap { animation: petBreathe 3.2s ease-in-out infinite; }
+.pet-state-happy .pet-pixel-wrap { animation: petHappy 2.8s ease-in-out infinite; }
+.pet-state-happy .pet-spark { opacity: .85; }
+.pet-state-full .pet-pixel-wrap { animation: petSleep 4.4s ease-in-out infinite; }
+.pet-state-full .pet-zzz { animation: petZzz 3.2s ease-in-out infinite; }
+.pet-fed .pet-pixel-wrap { animation: petFeedPop .9s cubic-bezier(.18,1.5,.32,1) both; }
+.pet-eating .pet-pixel-wrap { animation: petEating 1.28s cubic-bezier(.2,1.2,.32,1) both; }
+.pet-eating .pet-pixel-grid { animation: petChew .22s steps(2) 6; }
+.pet-eating .pet-stage::after { animation: petCrumbs 1.15s ease-out both; }
+.pet-petted .pet-pixel-wrap { animation: petPetting .9s cubic-bezier(.18,1.4,.32,1) both; }
+
+.feeding-fx {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 220;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: rgba(255,255,255,.72);
+  border: 1px solid rgba(255,255,255,.86);
+  color: var(--food-color, var(--primary));
+  font-size: 1.55rem;
+  box-shadow: 0 18px 42px rgba(15,23,42,.18), inset 0 1px 1px rgba(255,255,255,.72);
+  pointer-events: none;
+  backdrop-filter: blur(14px) saturate(170%);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+}
+.feeding-fx::after {
+  content: attr(data-name);
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  margin-top: 7px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(15,23,42,.72);
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pet-admin-setting,
+.food-setting {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.setting-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.setting-title-row .title-label { margin: 0; }
+.setting-note {
+  color: var(--text-muted);
+  font-size: .72rem;
+  line-height: 1.5;
+}
+.pet-setting-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+.pet-admin-stat {
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.34);
+  border: 1px solid rgba(255,255,255,.58);
+  color: var(--text-muted);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+.food-rule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.food-rule-head {
+  display: grid;
+  grid-template-columns: 54px 42px 1fr 58px 34px 30px;
+  gap: 7px;
+  padding: 0 9px;
+  color: var(--text-muted);
+  font-size: .68rem;
+  font-weight: 760;
+  text-align: center;
+}
+.food-rule-head span:nth-child(3) { text-align: left; }
+.food-rule-row {
+  display: grid;
+  grid-template-columns: 54px 42px 1fr 58px 34px 30px;
+  gap: 7px;
+  align-items: center;
+  padding: 9px;
+  border-radius: 16px;
+  background: rgba(255,255,255,.34);
+  border: 1px solid rgba(255,255,255,.48);
+}
+.food-rule-row input {
+  min-width: 0;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid rgba(255,255,255,.58);
+  background: rgba(255,255,255,.34);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: .78rem;
+  outline: none;
+  padding: 6px 8px;
+}
+.food-rule-row input:focus {
+  border-color: rgba(0,122,255,.42);
+  box-shadow: 0 0 0 3px rgba(0,122,255,.12);
+}
+.food-rule-row .food-emoji { text-align: center; padding: 4px; font-size: 1rem; }
+.food-rule-row .food-color {
+  padding: 2px;
+  cursor: pointer;
+}
+.food-rule-row .food-prob,
+.food-rule-row .food-satiety { text-align: center; padding: 4px; }
+.food-rule-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-mini {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.58);
+  background: rgba(255,255,255,.34);
+  color: var(--text-muted);
+  font-size: .76rem;
+  font-weight: 720;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all .2s;
+}
+.btn-mini:hover {
+  background: rgba(255,255,255,.54);
+  color: var(--primary);
+}
+
+/* ===== FEED HISTORY ===== */
+.records-block,
+.feed-history-block {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.records-block { flex: 1.12 1 0; }
+.feed-history-block {
+  flex: .88 1 0;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,.42);
+}
+.feed-history-title {
+  margin-bottom: 10px !important;
+  color: var(--text) !important;
+}
+#feedHistoryList {
+  min-height: 0;
+  flex: 1 1 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.feed-history-item {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  transition: background .2s, border-color .2s;
+}
+.feed-history-item:hover {
+  background: rgba(255,255,255,.34);
+  border-color: rgba(255,255,255,.48);
+}
+.feed-food-icon {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--feed-color, rgba(255,255,255,.34));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 8px 18px rgba(15,23,42,.08);
+  font-size: 1rem;
+}
+.feed-history-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.feed-history-main .feed-name {
+  color: var(--text);
+  font-size: .8rem;
+  font-weight: 760;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.feed-history-main .feed-source {
+  color: var(--text-muted);
+  font-size: .68rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.feed-history-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.feed-history-side .feed-value {
+  color: var(--primary);
+  font-size: .78rem;
+  font-weight: 850;
+}
+.feed-history-side .feed-time {
+  color: var(--text-muted);
+  font-size: .66rem;
+}
+.feed-history-empty {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: .78rem;
+  padding: 18px 0;
+}
+
+@keyframes petBreathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.018,.985); }
+}
+@keyframes petHungry {
+  0%, 100% { transform: translateY(2px) rotate(-1deg) scale(1); }
+  50% { transform: translateY(-2px) rotate(1deg) scale(.99,1.015); }
+}
+@keyframes petWeak {
+  0%, 100% { transform: translateY(7px) rotate(-3deg) scale(.96); opacity: .75; }
+  30% { transform: translateY(6px) rotate(-1deg) scale(.965); opacity: .9; }
+  60% { transform: translateY(8px) rotate(-4deg) scale(.955); opacity: .72; }
+}
+@keyframes petHappy {
+  0%, 100% { transform: translateY(0) rotate(0) scale(1); }
+  18% { transform: translateY(-7px) rotate(-2deg) scale(1.02,.98); }
+  38% { transform: translateY(0) rotate(1deg) scale(.99,1.02); }
+  62% { transform: translateY(-4px) rotate(2deg) scale(1.018,.99); }
+}
+@keyframes petSleep {
+  0%, 100% { transform: translateY(7px) rotate(-4deg) scale(1.02,.94); }
+  50% { transform: translateY(4px) rotate(-4deg) scale(1.04,.91); }
+}
+@keyframes petFeedPop {
+  0% { transform: translateY(0) scale(1); }
+  28% { transform: translateY(-20px) scale(1.08,.94); }
+  52% { transform: translateY(3px) scale(.96,1.05); }
+  76% { transform: translateY(-6px) scale(1.03,.98); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes petEating {
+  0% { transform: translateY(0) scale(1); }
+  12% { transform: translateY(-14px) scale(1.08,.94); }
+  26% { transform: translateY(2px) scale(.98,1.05); }
+  40% { transform: translateY(-6px) rotate(-2deg) scale(1.03,.98); }
+  54% { transform: translateY(1px) rotate(2deg) scale(.99,1.02); }
+  68% { transform: translateY(-5px) rotate(-1deg) scale(1.02,.99); }
+  82% { transform: translateY(0) rotate(1deg) scale(1); }
+  100% { transform: translateY(0) rotate(0) scale(1); }
+}
+@keyframes petChew {
+  0%, 100% { transform: translateY(0) scaleX(1); }
+  50% { transform: translateY(1px) scaleX(1.025); }
+}
+@keyframes petCrumbs {
+  0% { opacity: 0; transform: translate(-50%, 18px) scale(.35) rotate(0); }
+  18% { opacity: .95; transform: translate(-50%, 0) scale(1) rotate(10deg); }
+  100% { opacity: 0; transform: translate(-50%, -54px) scale(.62) rotate(48deg); }
+}
+@keyframes petPetting {
+  0%, 100% { transform: translateY(0) rotate(0) scale(1); }
+  22% { transform: translateY(-9px) rotate(-5deg) scale(1.04,.96); }
+  44% { transform: translateY(-2px) rotate(5deg) scale(.98,1.03); }
+  66% { transform: translateY(-6px) rotate(-2deg) scale(1.02,.98); }
+}
+@keyframes petShadowPulse {
+  0%, 100% { transform: scaleX(.82); opacity: .62; }
+  50% { transform: scaleX(.92); opacity: .42; }
+}
+@keyframes petSparkle {
+  0%, 100% { opacity: 0; transform: translateY(10px) scale(.2) rotate(0); }
+  30% { opacity: .95; transform: translateY(0) scale(1) rotate(24deg); }
+  62% { opacity: .35; transform: translateY(-12px) scale(.66) rotate(68deg); }
+}
+@keyframes petZzz {
+  0% { opacity: 0; transform: translateY(12px) scale(.88); }
+  28% { opacity: .85; }
+  100% { opacity: 0; transform: translateY(-32px) scale(1.22); }
+}
+@keyframes petBubble {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(.9); }
+  20%, 74% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -14px) scale(.96); }
+}
+
+@media (max-width: 1180px) {
+  .main-wrap {
+    max-width: 760px;
+    flex-wrap: wrap;
+  }
+  .wheel-section { flex: 1 1 100%; }
+  .pet-section,
+  .history-section {
+    flex: 1 1 calc(50% - 12px);
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+  }
+  .pet-section { height: auto; }
+}
+
+@media (max-width: 900px) {
+  .pet-section {
+    width: 100%;
+    min-height: 0;
+  }
+  .pet-stage { height: 236px; }
+}
+
+@media (max-width: 680px) {
+  .history-section { max-height: 360px; }
+  .pet-section { padding: 14px; border-radius: 28px; }
+  .pet-stage { height: 218px; border-radius: 24px; }
+  .pet-pixel-wrap { width: 152px; height: 152px; }
+  .pet-pixel-grid { --pet-pixel: 7px; }
+  .pet-meta { flex-direction: column; gap: 4px; }
+  .pet-meta span:last-child { text-align: left; max-width: none; }
+  .food-rule-row {
+    grid-template-columns: 50px 40px 1fr 54px 32px 30px;
+    gap: 5px;
+    padding: 7px;
+  }
+  .food-rule-head {
+    grid-template-columns: 50px 40px 1fr 54px 32px 30px;
+    gap: 5px;
+    padding: 0 7px;
+  }
+  .records-block,
+  .feed-history-block { flex: none; }
+  .feed-history-block {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+  #feedHistoryList { max-height: 130px; }
+  .feed-history-item { padding: 8px 9px; }
+}
 </style>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 </head>
@@ -1891,9 +2530,49 @@ canvas#wheel {
     </div>
   </div>
 
+  <div class="pet-section pet-state-normal" id="petSection">
+    <div class="pet-card-head">
+      <div>
+        <span class="pet-eyebrow">Pixel Pet</span>
+        <span class="pet-name-display" id="petNameDisplay">小乖</span>
+      </div>
+      <span class="pet-mood-badge" id="petMoodBadge">还行</span>
+    </div>
+    <div class="pet-stage" id="petStage" title="点击摸摸它">
+      <span class="pet-spark pet-spark-1"></span>
+      <span class="pet-spark pet-spark-2"></span>
+      <span class="pet-spark pet-spark-3"></span>
+      <span class="pet-zzz">Zzz</span>
+      <div class="pet-pixel-wrap">
+        <div class="pet-pixel-grid" id="petPixelGrid"></div>
+      </div>
+      <div class="pet-bubble" id="petBubble">喵~</div>
+    </div>
+    <div class="pet-progress-wrap">
+      <div class="pet-progress-head">
+        <span>饱腹值</span>
+        <strong id="petSatietyValue">0%</strong>
+      </div>
+      <div class="pet-bar"><div class="pet-bar-fill" id="petSatietyFill"></div></div>
+      <div class="pet-meta">
+        <span id="petTimeLeft">计算中...</span>
+        <span id="petFoodHint">等待投喂</span>
+      </div>
+    </div>
+    <div class="pet-status-card" id="petStatusCard">
+      <strong>状态：</strong><span id="petStatusText">正在醒来...</span>
+    </div>
+  </div>
+
   <div class="history-section" id="historyWrap">
-    <h3>中奖记录 <button class="btn-clear-history" id="btnClearHistory" title="清空记录">×</button><button class="btn-stats-text" id="btnShowStats">统计</button></h3>
-    <div id="historyList"><span class="history-empty">暂无记录</span></div>
+    <div class="records-block">
+      <h3>中奖记录 <button class="btn-clear-history" id="btnClearHistory" title="清空记录">×</button><button class="btn-stats-text" id="btnShowStats">统计</button></h3>
+      <div id="historyList"><span class="history-empty">暂无记录</span></div>
+    </div>
+    <div class="feed-history-block">
+      <h3 class="feed-history-title">喂食记录</h3>
+      <div id="feedHistoryList"><span class="feed-history-empty">暂无喂食记录</span></div>
+    </div>
   </div>
 </div>
 
@@ -1914,8 +2593,8 @@ canvas#wheel {
 <div class="confirm-dialog" id="confirmDialog">
   <div class="confirm-body">
     <span class="confirm-icon">⚠️</span>
-    <div class="confirm-title">清空中奖记录</div>
-    <div class="confirm-msg">确定要清空所有中奖记录吗？<br>此操作不可撤销</div>
+    <div class="confirm-title">清空记录</div>
+    <div class="confirm-msg">确定要清空中奖记录和喂食记录吗？<br>此操作不可撤销</div>
   </div>
   <div class="confirm-footer">
     <button class="confirm-btn confirm-btn-cancel" id="confirmCancel">取消</button>
@@ -1949,6 +2628,31 @@ canvas#wheel {
     <div class="title-setting">
       <label class="title-label">转盘标题</label>
       <input type="text" class="title-input" id="titleInput" maxlength="30" placeholder="输入转盘标题">
+    </div>
+    <div class="admin-divider"></div>
+    <div class="pet-admin-setting">
+      <div class="setting-title-row">
+        <label class="title-label">宠物设置</label>
+        <span class="pet-admin-stat" id="petAdminStat">饱腹 0%</span>
+      </div>
+      <div class="pet-setting-grid">
+        <input type="text" class="title-input" id="petNameInput" maxlength="12" placeholder="宠物名字">
+        <button class="btn-mini" id="btnResetPetSatiety">重置饱腹</button>
+      </div>
+      <div class="setting-note">100 饱腹值会在 8 小时内自然消耗；抽奖结果会按概率档位自动投喂。</div>
+    </div>
+    <div class="admin-divider"></div>
+    <div class="food-setting">
+      <div class="setting-title-row">
+        <label class="title-label">食物概率档位</label>
+        <span class="setting-note">概率 ≤ 档位时命中</span>
+      </div>
+      <div class="food-rule-head"><span>≤%</span><span>图标</span><span>食物</span><span>饱腹</span><span>色</span><span></span></div>
+      <div class="food-rule-list" id="foodRuleList"></div>
+      <div class="food-rule-actions">
+        <button class="btn-mini" id="btnAddFoodRule">＋ 添加档位</button>
+        <button class="btn-mini" id="btnResetFoodRules">恢复默认</button>
+      </div>
     </div>
     <div class="admin-divider"></div>
     <div id="prizeList"></div>
@@ -2062,12 +2766,34 @@ const DEFAULT_PRIZES = [
   { name: '再来一次',     color: LIQUID_PRIZE_COLORS[5], weight: 4 },
 ];
 
+const PET_MAX_SATIETY = 100;
+const PET_FULL_DECAY_MS = 8 * 60 * 60 * 1000;
+
+const DEFAULT_FOOD_RULES = [
+  { maxProbability: 3, name: '传说大餐', emoji: '🍖', satiety: 48, color: '#fb7185' },
+  { maxProbability: 8, name: '豪华肉排', emoji: '🥩', satiety: 40, color: '#f97316' },
+  { maxProbability: 15, name: '精致甜点', emoji: '🍰', satiety: 32, color: '#f472b6' },
+  { maxProbability: 30, name: '营养饭团', emoji: '🍙', satiety: 22, color: '#34d399' },
+  { maxProbability: 100, name: '小零食', emoji: '🍪', satiety: 12, color: '#facc15' },
+];
+
+function defaultPet() {
+  return { name: '小乖', satiety: 55, updatedAt: Date.now() };
+}
+
+function defaultFoodRules() {
+  return DEFAULT_FOOD_RULES.map(rule => ({ ...rule }));
+}
+
 function defaultPayload() {
   return {
     prizes: DEFAULT_PRIZES.map(p => ({ ...p })),
     history: [],
+    feedHistory: [],
     stats: { total: 0, wins: 0 },
     title: DEFAULT_TITLE,
+    pet: defaultPet(),
+    foodRules: defaultFoodRules(),
   };
 }
 
@@ -2077,16 +2803,22 @@ async function loadAllData() {
   if (remote && Array.isArray(remote.prizes) && remote.prizes.length >= 2) {
     prizes = remote.prizes;
     history = remote.history || [];
+    feedHistory = Array.isArray(remote.feedHistory) ? remote.feedHistory : [];
     stats = remote.stats || { total: 0, wins: 0 };
     customTitle = remote.title || DEFAULT_TITLE;
+    pet = normalizePet(remote.pet);
+    foodRules = normalizeFoodRules(remote.foodRules);
     return;
   }
   const fallback = defaultPayload();
   prizes = migrateLocal('lucky_wheel_prizes', fallback.prizes);
   history = migrateLocal('lucky_wheel_history', fallback.history);
+  feedHistory = fallback.feedHistory;
   stats = migrateLocal('lucky_wheel_stats', fallback.stats);
   customTitle = migrateLocalString('lucky_wheel_title', DEFAULT_TITLE);
-  dbSet({ prizes, history, stats, title: customTitle });
+  pet = fallback.pet;
+  foodRules = fallback.foodRules;
+  dbSet({ prizes, history, feedHistory, stats, title: customTitle, pet, foodRules });
 }
 
 function migrateLocal(key, fallback) {
@@ -2113,24 +2845,31 @@ let _saveTimer = null;
 function debouncedSave() {
   if (_saveTimer) clearTimeout(_saveTimer);
   _saveTimer = setTimeout(() => {
-    dbSet({ prizes, history, stats, title: customTitle });
+    dbSet({ prizes, history, feedHistory, stats, title: customTitle, pet: normalizePet(pet), foodRules: normalizeFoodRules(foodRules) });
   }, 300);
 }
 
 function savePrizes(p) { prizes = p; debouncedSave(); }
 function saveHistory(h) { history = h; debouncedSave(); }
+function saveFeedHistory(h) { feedHistory = Array.isArray(h) ? h : []; debouncedSave(); }
 function saveStats(s) { stats = s; debouncedSave(); }
 function saveTitle(t) { customTitle = t; debouncedSave(); }
+function savePet(p) { pet = normalizePet(p); debouncedSave(); }
+function saveFoodRules(rules) { foodRules = normalizeFoodRules(rules); debouncedSave(); }
 
 // ==================== 状态 ====================
 let prizes = [];
 let history = [];
+let feedHistory = [];
 let stats = { total: 0, wins: 0 };
 let customTitle = DEFAULT_TITLE;
+let pet = defaultPet();
+let foodRules = defaultFoodRules();
 let isSpinning = false;
 let currentAngle = 0;
 let animationId = null;
 let targetPrizeIndex = -1;
+let resultAfterClose = null;
 
 // ==================== DOM 引用 ====================
 const canvas = document.getElementById('wheel');
@@ -2142,6 +2881,7 @@ const prizeNameDisplay = document.getElementById('prizeNameDisplay');
 const toastProgress = document.getElementById('toastProgress');
 const toastCloseBtn = document.getElementById('toastCloseBtn');
 const historyList = document.getElementById('historyList');
+const feedHistoryList = document.getElementById('feedHistoryList');
 const btnClearHistory = document.getElementById('btnClearHistory');
 const btnShowStats = document.getElementById('btnShowStats');
 const statsDialog = document.getElementById('statsDialog');
@@ -2162,6 +2902,23 @@ const ctxConfetti = confettiCanvas.getContext('2d');
 const totalSpinsEl = document.getElementById('totalSpins');
 const winCountEl = document.getElementById('winCount');
 const titleEl = document.querySelector('.header h1');
+const petSection = document.getElementById('petSection');
+const petStage = document.getElementById('petStage');
+const petPixelGrid = document.getElementById('petPixelGrid');
+const petNameDisplay = document.getElementById('petNameDisplay');
+const petMoodBadge = document.getElementById('petMoodBadge');
+const petSatietyValue = document.getElementById('petSatietyValue');
+const petSatietyFill = document.getElementById('petSatietyFill');
+const petTimeLeft = document.getElementById('petTimeLeft');
+const petFoodHint = document.getElementById('petFoodHint');
+const petStatusText = document.getElementById('petStatusText');
+const petBubble = document.getElementById('petBubble');
+const petNameInput = document.getElementById('petNameInput');
+const petAdminStat = document.getElementById('petAdminStat');
+const btnResetPetSatiety = document.getElementById('btnResetPetSatiety');
+const foodRuleListEl = document.getElementById('foodRuleList');
+const btnAddFoodRule = document.getElementById('btnAddFoodRule');
+const btnResetFoodRules = document.getElementById('btnResetFoodRules');
 
 // ==================== Canvas 尺寸适配 ====================
 let wheelSize = 400;
@@ -2494,7 +3251,7 @@ function startSpin() {
       if (won.name !== '谢谢参与' && won.name !== '再来一次') stats.wins++;
       saveStats(stats);
       updateStats();
-      showResult(won, idx);
+      showResult(won, idx, () => feedPetWithPrize(won));
       addHistory(won);
       launchConfetti();
     }
@@ -2505,14 +3262,22 @@ function startSpin() {
 
 // ==================== 结果显示 ====================
 function hideToast() {
+  const afterClose = toast.classList.contains('show') ? resultAfterClose : null;
+  resultAfterClose = null;
   toast.classList.remove('show');
   toastOverlay.classList.remove('show');
   clearTimeout(toast._timeout);
+  clearTimeout(toast._afterCloseTimer);
   toastProgress.style.transition = 'none';
   toastProgress.style.transform = 'scaleX(1)';
+  if (afterClose) {
+    toast._afterCloseTimer = setTimeout(afterClose, 520);
+  }
 }
 
-function showResult(prize, index) {
+function showResult(prize, index, afterClose) {
+  clearTimeout(toast._afterCloseTimer);
+  resultAfterClose = typeof afterClose === 'function' ? afterClose : null;
   prizeNameDisplay.textContent = prize.name;
   toast.classList.add('show');
   toastOverlay.classList.add('show');
@@ -2553,6 +3318,48 @@ function renderHistory() {
       <span class="dot" style="background:${color}"></span>
       <span class="name">${escHtml(h.name)}</span>
       <span class="time">${h.time}</span>
+    </div>`;
+  }).join('');
+}
+
+function addFeedHistory(food) {
+  const d = new Date();
+  const date = d.toLocaleDateString('zh-CN');
+  const time = d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  feedHistory.unshift({
+    foodName: food.name,
+    emoji: food.emoji,
+    satiety: food.satiety,
+    color: food.color,
+    sourceName: food.sourceName || '未知奖品',
+    probability: Number(food.probability || 0),
+    time: `${date} ${time}`,
+  });
+  if (feedHistory.length > 30) feedHistory.length = 30;
+  saveFeedHistory(feedHistory);
+  renderFeedHistory();
+}
+
+function renderFeedHistory() {
+  if (!feedHistoryList) return;
+  if (!Array.isArray(feedHistory) || feedHistory.length === 0) {
+    feedHistoryList.innerHTML = '<span class="feed-history-empty">暂无喂食记录</span>';
+    return;
+  }
+  feedHistoryList.innerHTML = feedHistory.map(entry => {
+    const color = /^#[0-9a-fA-F]{6}$/.test(entry.color || '') ? entry.color : '#facc15';
+    const probability = Number(entry.probability || 0);
+    const probabilityText = probability > 0 ? ` · ${probability.toFixed(1)}%` : '';
+    return `<div class="feed-history-item">
+      <span class="feed-food-icon" style="--feed-color:${color}">${escHtml(entry.emoji || '🍱')}</span>
+      <span class="feed-history-main">
+        <span class="feed-name">${escHtml(entry.foodName || '食物')}</span>
+        <span class="feed-source">来自 ${escHtml(entry.sourceName || '未知奖品')}${probabilityText}</span>
+      </span>
+      <span class="feed-history-side">
+        <span class="feed-value">+${Math.round(Number(entry.satiety || 0))}</span>
+        <span class="feed-time">${escHtml(String(entry.time || '').split(' ').pop() || '')}</span>
+      </span>
     </div>`;
   }).join('');
 }
@@ -2627,12 +3434,15 @@ function showConfirm() {
 }
 
 function clearHistory() {
-  if (history.length === 0) return;
+  if (history.length === 0 && feedHistory.length === 0) return;
   showConfirm().then(ok => {
     if (!ok) return;
     history = [];
     saveHistory(history);
     renderHistory();
+    feedHistory = [];
+    saveFeedHistory(feedHistory);
+    renderFeedHistory();
     stats = { total: 0, wins: 0 };
     saveStats(stats);
     updateStats();
@@ -2648,6 +3458,386 @@ function escHtml(s) {
   const d = document.createElement('div');
   d.textContent = s;
   return d.innerHTML;
+}
+
+// ==================== 像素宠物系统 ====================
+const PET_STATE_CLASSES = ['pet-state-starving', 'pet-state-hungry', 'pet-state-normal', 'pet-state-happy', 'pet-state-full'];
+const PET_COLORS = {
+  outline: '#5b3428',
+  outlineSoft: '#7a4633',
+  body: '#f4a261',
+  bodyLight: '#ffd29d',
+  bodyDark: '#d97845',
+  cream: '#fff1cf',
+  eye: '#2b1a15',
+  cheek: '#ff8fab',
+  ear: '#f7a3bd',
+  tear: '#60a5fa',
+  sleepy: '#78513b',
+  weak: '#c7a17f',
+  weakLight: '#ead0aa',
+};
+let petBlinking = false;
+let currentPetSpriteKey = '';
+let petHintUntil = 0;
+let petHintText = '等待投喂';
+let petTickTimer = null;
+let lastPetPatAt = 0;
+
+function clampNum(value, min, max) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return min;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizePet(value) {
+  const fallback = defaultPet();
+  if (!value || typeof value !== 'object') return fallback;
+  const name = String(value.name || fallback.name).trim().slice(0, 12) || fallback.name;
+  const satiety = clampNum(value.satiety ?? fallback.satiety, 0, PET_MAX_SATIETY);
+  const updatedAt = Number(value.updatedAt || value.lastFed || Date.now());
+  return {
+    name,
+    satiety,
+    updatedAt: Number.isFinite(updatedAt) ? updatedAt : Date.now(),
+  };
+}
+
+function normalizeFoodRules(rules) {
+  if (!Array.isArray(rules)) return defaultFoodRules();
+  const cleaned = rules.map(rawRule => {
+    const rule = rawRule || {};
+    return {
+      maxProbability: clampNum(rule.maxProbability, 0.1, 100),
+      name: String(rule.name || '食物').trim().slice(0, 12) || '食物',
+      emoji: String(rule.emoji || '🍱').trim().slice(0, 4) || '🍱',
+      satiety: Math.round(clampNum(rule.satiety, 1, PET_MAX_SATIETY)),
+      color: /^#[0-9a-fA-F]{6}$/.test(rule.color || '') ? rule.color : '#facc15',
+    };
+  }).filter(rule => rule.maxProbability > 0 && rule.satiety > 0);
+  if (cleaned.length === 0) return defaultFoodRules();
+  return cleaned.sort((a, b) => a.maxProbability - b.maxProbability);
+}
+
+function getCurrentPetSatiety(now = Date.now()) {
+  pet = normalizePet(pet);
+  const elapsed = Math.max(0, now - pet.updatedAt);
+  return clampNum(pet.satiety - elapsed / PET_FULL_DECAY_MS * PET_MAX_SATIETY, 0, PET_MAX_SATIETY);
+}
+
+function snapshotPet(now = Date.now()) {
+  pet = { ...normalizePet(pet), satiety: getCurrentPetSatiety(now), updatedAt: now };
+  return pet;
+}
+
+function getPetMood(satiety) {
+  if (satiety <= 15) return { key: 'starving', label: '饿晕了', text: '已经快没力气了，下一次抽奖记得喂它。', idle: '它虚弱地趴着...' };
+  if (satiety <= 35) return { key: 'hungry', label: '好饿', text: '肚子咕咕叫，尾巴也没什么精神。', idle: '它期待下一口食物' };
+  if (satiety <= 60) return { key: 'normal', label: '还行', text: '状态稳定，偶尔眨眼和摇尾巴。', idle: '点击可以摸摸它' };
+  if (satiety <= 85) return { key: 'happy', label: '开心', text: '吃得不错，正在活泼地晃尾巴。', idle: '它看起来很开心' };
+  return { key: 'full', label: '饱饱的', text: '已经吃饱，舒服地打起了盹。', idle: '它正在打盹' };
+}
+
+function formatPetTimeLeft(satiety) {
+  if (satiety <= 0) return '已经饿空了';
+  const ms = satiety / PET_MAX_SATIETY * PET_FULL_DECAY_MS;
+  const hours = Math.floor(ms / 3600000);
+  const minutes = Math.max(0, Math.floor((ms % 3600000) / 60000));
+  if (hours > 0) return `还剩 ${hours}小时${minutes}分`;
+  return `还剩 ${Math.max(1, minutes)}分钟`;
+}
+
+function getFoodForPrize(prize) {
+  const totalWeight = prizes.reduce((sum, p) => sum + (p.weight || 1), 0) || 1;
+  const probability = ((prize.weight || 1) / totalWeight) * 100;
+  const rules = normalizeFoodRules(foodRules);
+  const matched = rules.find(rule => probability <= rule.maxProbability) || rules[rules.length - 1];
+  return { ...matched, probability };
+}
+
+function renderPet() {
+  const satiety = getCurrentPetSatiety();
+  const mood = getPetMood(satiety);
+  const satietyRounded = Math.round(satiety);
+
+  petSection.classList.remove(...PET_STATE_CLASSES);
+  petSection.classList.add(`pet-state-${mood.key}`);
+  petNameDisplay.textContent = pet.name;
+  petMoodBadge.textContent = mood.label;
+  petSatietyValue.textContent = `${satietyRounded}%`;
+  petSatietyFill.style.width = `${satiety}%`;
+  petSatietyFill.style.filter = satiety <= 20 ? 'hue-rotate(-30deg) saturate(1.25)' : '';
+  petTimeLeft.textContent = formatPetTimeLeft(satiety);
+  petFoodHint.textContent = Date.now() < petHintUntil ? petHintText : mood.idle;
+  petStatusText.textContent = mood.text;
+  renderPetSprite(mood.key);
+  renderPetAdminStatus();
+}
+
+function renderPetAdminStatus() {
+  if (!petAdminStat) return;
+  const satiety = Math.round(getCurrentPetSatiety());
+  petAdminStat.textContent = `饱腹 ${satiety}%`;
+}
+
+function createPixelCanvas() {
+  return Array.from({ length: 22 }, () => Array(22).fill(''));
+}
+
+function setPixel(grid, x, y, color) {
+  if (x < 0 || x >= 22 || y < 0 || y >= 22) return;
+  grid[y][x] = color;
+}
+
+function fillRectPx(grid, x, y, w, h, color) {
+  for (let yy = y; yy < y + h; yy++) {
+    for (let xx = x; xx < x + w; xx++) setPixel(grid, xx, yy, color);
+  }
+}
+
+function fillEllipsePx(grid, cx0, cy0, rx, ry, color) {
+  for (let y = Math.floor(cy0 - ry); y <= Math.ceil(cy0 + ry); y++) {
+    for (let x = Math.floor(cx0 - rx); x <= Math.ceil(cx0 + rx); x++) {
+      const nx = (x - cx0) / rx;
+      const ny = (y - cy0) / ry;
+      if (nx * nx + ny * ny <= 1) setPixel(grid, x, y, color);
+    }
+  }
+}
+
+function pointInTriangle(px, py, ax, ay, bx, by, cx0, cy0) {
+  const area = Math.abs((bx - ax) * (cy0 - ay) - (cx0 - ax) * (by - ay));
+  const a1 = Math.abs((ax - px) * (by - py) - (bx - px) * (ay - py));
+  const a2 = Math.abs((bx - px) * (cy0 - py) - (cx0 - px) * (by - py));
+  const a3 = Math.abs((cx0 - px) * (ay - py) - (ax - px) * (cy0 - py));
+  return Math.abs(area - (a1 + a2 + a3)) < 0.01;
+}
+
+function fillTrianglePx(grid, ax, ay, bx, by, cx0, cy0, color) {
+  const minX = Math.floor(Math.min(ax, bx, cx0));
+  const maxX = Math.ceil(Math.max(ax, bx, cx0));
+  const minY = Math.floor(Math.min(ay, by, cy0));
+  const maxY = Math.ceil(Math.max(ay, by, cy0));
+  for (let y = minY; y <= maxY; y++) {
+    for (let x = minX; x <= maxX; x++) {
+      if (pointInTriangle(x + .5, y + .5, ax, ay, bx, by, cx0, cy0)) setPixel(grid, x, y, color);
+    }
+  }
+}
+
+function drawTail(grid, state, colors) {
+  const tail = state === 'full'
+    ? [[4,15],[3,15],[3,14],[4,13],[5,13],[6,14]]
+    : state === 'starving'
+      ? [[4,16],[3,16],[3,17],[4,17]]
+      : state === 'happy'
+        ? [[4,15],[3,14],[3,13],[4,12],[5,12],[5,13],[4,14]]
+        : [[4,16],[3,15],[3,14],[4,13],[5,13]];
+  for (const [x, y] of tail) fillRectPx(grid, x, y, 2, 2, colors.outline);
+  for (const [x, y] of tail) setPixel(grid, x, y, colors.bodyDark);
+}
+
+function drawFace(grid, state, colors) {
+  const blink = petBlinking && state !== 'starving' && state !== 'full';
+  if (state === 'starving') {
+    setPixel(grid, 8, 8, colors.eye); setPixel(grid, 9, 9, colors.eye); setPixel(grid, 9, 8, colors.eye); setPixel(grid, 8, 9, colors.eye);
+    setPixel(grid, 14, 8, colors.eye); setPixel(grid, 15, 9, colors.eye); setPixel(grid, 15, 8, colors.eye); setPixel(grid, 14, 9, colors.eye);
+    setPixel(grid, 8, 11, colors.tear);
+    fillRectPx(grid, 10, 12, 3, 1, colors.eye);
+    return;
+  }
+  if (state === 'full') {
+    fillRectPx(grid, 8, 9, 3, 1, colors.sleepy);
+    fillRectPx(grid, 13, 9, 3, 1, colors.sleepy);
+    setPixel(grid, 11, 11, colors.cheek);
+    fillRectPx(grid, 10, 12, 3, 1, colors.sleepy);
+    return;
+  }
+  if (blink) {
+    fillRectPx(grid, 8, 9, 3, 1, colors.eye);
+    fillRectPx(grid, 13, 9, 3, 1, colors.eye);
+  } else if (state === 'happy') {
+    setPixel(grid, 8, 9, colors.eye); setPixel(grid, 9, 10, colors.eye); setPixel(grid, 10, 9, colors.eye);
+    setPixel(grid, 13, 9, colors.eye); setPixel(grid, 14, 10, colors.eye); setPixel(grid, 15, 9, colors.eye);
+  } else if (state === 'hungry') {
+    setPixel(grid, 8, 9, colors.eye); setPixel(grid, 9, 10, colors.eye);
+    setPixel(grid, 14, 9, colors.eye); setPixel(grid, 15, 10, colors.eye);
+    setPixel(grid, 7, 11, colors.tear);
+  } else {
+    fillRectPx(grid, 8, 8, 2, 2, colors.eye);
+    fillRectPx(grid, 14, 8, 2, 2, colors.eye);
+    setPixel(grid, 8, 8, '#ffffff');
+    setPixel(grid, 14, 8, '#ffffff');
+  }
+  setPixel(grid, 11, 10, colors.cheek);
+  setPixel(grid, 10, 12, colors.eye); setPixel(grid, 11, 13, colors.eye); setPixel(grid, 12, 12, colors.eye);
+  setPixel(grid, 7, 11, colors.cheek); setPixel(grid, 15, 11, colors.cheek);
+}
+
+function buildPetPixels(state) {
+  const grid = createPixelCanvas();
+  const colors = { ...PET_COLORS };
+  if (state === 'starving') {
+    colors.body = PET_COLORS.weak;
+    colors.bodyLight = PET_COLORS.weakLight;
+    colors.bodyDark = '#a8795f';
+  }
+
+  if (state === 'full') {
+    drawTail(grid, state, colors);
+    fillEllipsePx(grid, 12, 15, 8, 4, colors.outline);
+    fillEllipsePx(grid, 12, 15, 7, 3, colors.body);
+    fillEllipsePx(grid, 9, 13, 5, 5, colors.outline);
+    fillEllipsePx(grid, 9, 13, 4, 4, colors.body);
+    fillTrianglePx(grid, 5, 10, 6, 7, 8, 10, colors.outline);
+    fillTrianglePx(grid, 6, 10, 7, 8, 8, 10, colors.ear);
+    fillEllipsePx(grid, 14, 16, 4, 2, colors.cream);
+    fillRectPx(grid, 12, 18, 6, 1, colors.outlineSoft);
+    drawFace(grid, state, colors);
+    return grid;
+  }
+
+  drawTail(grid, state, colors);
+  fillEllipsePx(grid, 11, 15, 6, 5, colors.outline);
+  fillEllipsePx(grid, 11, 15, 5, 4, colors.body);
+  fillEllipsePx(grid, 11, 16, 3, 2, colors.cream);
+  fillRectPx(grid, 7, 19, 2, 2, colors.outline);
+  fillRectPx(grid, 13, 19, 2, 2, colors.outline);
+  setPixel(grid, 8, 19, colors.bodyLight);
+  setPixel(grid, 14, 19, colors.bodyLight);
+
+  const earLift = state === 'hungry' || state === 'starving' ? 1 : 0;
+  fillTrianglePx(grid, 5, 6 + earLift, 7, 1 + earLift, 10, 7 + earLift, colors.outline);
+  fillTrianglePx(grid, 12, 7 + earLift, 15, 1 + earLift, 17, 6 + earLift, colors.outline);
+  fillTrianglePx(grid, 6, 6 + earLift, 7, 3 + earLift, 9, 7 + earLift, colors.ear);
+  fillTrianglePx(grid, 13, 7 + earLift, 15, 3 + earLift, 16, 6 + earLift, colors.ear);
+  fillEllipsePx(grid, 11, 8, 7, 5, colors.outline);
+  fillEllipsePx(grid, 11, 8, 6, 4, colors.body);
+  fillEllipsePx(grid, 11, 11, 3, 2, colors.cream);
+  fillRectPx(grid, 6, 7, 2, 1, colors.bodyDark);
+  fillRectPx(grid, 15, 7, 2, 1, colors.bodyDark);
+  setPixel(grid, 11, 5, colors.bodyLight);
+  setPixel(grid, 12, 5, colors.bodyLight);
+  setPixel(grid, 11, 14, colors.bodyDark);
+  setPixel(grid, 12, 15, colors.bodyDark);
+  if (state === 'happy') {
+    setPixel(grid, 18, 5, '#ff5d8f'); setPixel(grid, 19, 5, '#ff5d8f');
+    setPixel(grid, 18, 6, '#ff5d8f'); setPixel(grid, 19, 6, '#ff5d8f');
+    setPixel(grid, 18, 7, '#ff5d8f'); setPixel(grid, 17, 6, '#ff5d8f');
+  }
+  drawFace(grid, state, colors);
+  return grid;
+}
+
+function renderPetSprite(state) {
+  const key = `${state}-${petBlinking ? 'blink' : 'open'}`;
+  if (currentPetSpriteKey === key) return;
+  currentPetSpriteKey = key;
+  const grid = buildPetPixels(state);
+  const cells = [];
+  for (let y = 0; y < grid.length; y++) {
+    for (let x = 0; x < grid[y].length; x++) {
+      const color = grid[y][x];
+      if (!color) continue;
+      cells.push(`<span class="pet-pixel" style="grid-column:${x + 1};grid-row:${y + 1};--pixel-color:${color}"></span>`);
+    }
+  }
+  petPixelGrid.innerHTML = cells.join('');
+}
+
+function showPetBubble(text) {
+  petBubble.textContent = text;
+  petBubble.classList.remove('show');
+  void petBubble.offsetWidth;
+  petBubble.classList.add('show');
+}
+
+function showFeedAnimation(food) {
+  const wheelRect = canvas.getBoundingClientRect();
+  const petRect = petStage.getBoundingClientRect();
+  const startX = wheelRect.left + wheelRect.width / 2 - 21;
+  const startY = wheelRect.top + wheelRect.height / 2 - 21;
+  const endX = petRect.left + petRect.width / 2 - 21;
+  const endY = petRect.top + petRect.height / 2 - 42;
+  const el = document.createElement('div');
+  el.className = 'feeding-fx';
+  el.textContent = food.emoji;
+  el.dataset.name = `+${food.satiety} ${food.name}`;
+  el.style.setProperty('--food-color', food.color);
+  document.body.appendChild(el);
+  const anim = el.animate([
+    { transform: `translate(${startX}px, ${startY}px) scale(.62) rotate(-16deg)`, opacity: 0 },
+    { transform: `translate(${startX + 16}px, ${startY - 38}px) scale(1.05) rotate(8deg)`, opacity: 1, offset: .18 },
+    { transform: `translate(${(startX + endX) / 2}px, ${Math.min(startY, endY) - 95}px) scale(1.2) rotate(-10deg)`, opacity: 1, offset: .56 },
+    { transform: `translate(${endX}px, ${endY}px) scale(.42) rotate(22deg)`, opacity: 0 },
+  ], { duration: 1100, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
+  anim.onfinish = () => el.remove();
+}
+
+function feedPetWithPrize(prize) {
+  const food = { ...getFoodForPrize(prize), sourceName: prize.name, sourceColor: prize.color };
+  petHintText = `${food.emoji} ${food.name} 正在飞来...`;
+  petHintUntil = Date.now() + 5200;
+  renderPet();
+  showFeedAnimation(food);
+  clearTimeout(petStage._eatTimer);
+  petStage._eatTimer = setTimeout(() => applyPetFood(food), 860);
+  return food;
+}
+
+function applyPetFood(food) {
+  const now = Date.now();
+  const currentSatiety = getCurrentPetSatiety(now);
+  const nextSatiety = clampNum(currentSatiety + food.satiety, 0, PET_MAX_SATIETY);
+  pet = { ...normalizePet(pet), satiety: nextSatiety, updatedAt: now };
+  petHintText = `${food.emoji} ${food.name} +${food.satiety}`;
+  petHintUntil = now + 5200;
+  savePet(pet);
+  addFeedHistory(food);
+  renderPet();
+  showPetBubble(`吃到 ${food.name} +${food.satiety}`);
+  petSection.classList.remove('pet-fed', 'pet-eating');
+  void petSection.offsetWidth;
+  petSection.classList.add('pet-fed', 'pet-eating');
+  clearTimeout(petSection._eatClassTimer);
+  petSection._eatClassTimer = setTimeout(() => {
+    petSection.classList.remove('pet-fed', 'pet-eating');
+  }, 1350);
+}
+
+function startPetTimers() {
+  if (petTickTimer) clearInterval(petTickTimer);
+  petTickTimer = setInterval(renderPet, 1000);
+  schedulePetBlink();
+}
+
+function schedulePetBlink() {
+  setTimeout(() => {
+    if (!isSpinning) {
+      petBlinking = true;
+      currentPetSpriteKey = '';
+      renderPet();
+      setTimeout(() => {
+        petBlinking = false;
+        currentPetSpriteKey = '';
+        renderPet();
+      }, 150 + Math.random() * 110);
+    }
+    schedulePetBlink();
+  }, 2200 + Math.random() * 2600);
+}
+
+function patPet() {
+  const now = Date.now();
+  if (now - lastPetPatAt < 800) return;
+  lastPetPatAt = now;
+  const satiety = getCurrentPetSatiety(now);
+  const mood = getPetMood(satiety);
+  petSection.classList.remove('pet-petted');
+  void petSection.offsetWidth;
+  petSection.classList.add('pet-petted');
+  const words = mood.key === 'starving' ? '饿饿...' : mood.key === 'full' ? '呼噜~' : mood.key === 'happy' ? '喵！开心！' : '喵~';
+  showPetBubble(words);
 }
 
 // ==================== 彩带特效 ====================
@@ -2754,13 +3944,100 @@ const titleInput = document.getElementById('titleInput');
 function openAdmin() {
   adminPanel.classList.add('open');
   backdrop.classList.add('open');
+  snapshotPet();
   titleInput.value = customTitle;
+  petNameInput.value = pet.name;
+  renderPetAdminStatus();
+  renderFoodRuleEditor();
   renderPrizeEditor();
 }
 
 function closeAdmin() {
   adminPanel.classList.remove('open');
   backdrop.classList.remove('open');
+}
+
+function renderFoodRuleEditor() {
+  foodRules = normalizeFoodRules(foodRules);
+  foodRuleListEl.innerHTML = foodRules.map((rule, i) => `
+    <div class="food-rule-row" data-index="${i}" title="中奖概率小于等于该档位时，宠物收到这个食物">
+      <input type="number" class="food-prob" value="${rule.maxProbability}" data-field="maxProbability" data-index="${i}" min="0.1" max="100" step="0.1" title="最大中奖概率%">
+      <input type="text" class="food-emoji" value="${escHtml(rule.emoji)}" data-field="emoji" data-index="${i}" maxlength="4" title="食物图标">
+      <input type="text" class="food-name" value="${escHtml(rule.name)}" data-field="name" data-index="${i}" maxlength="12" title="食物名称">
+      <input type="number" class="food-satiety" value="${rule.satiety}" data-field="satiety" data-index="${i}" min="1" max="100" step="1" title="增加饱腹值">
+      <input type="color" class="food-color" value="${rule.color}" data-field="color" data-index="${i}" title="食物颜色">
+      <button class="btn-del food-rule-del" data-index="${i}" title="删除档位">✕</button>
+    </div>
+  `).join('');
+
+  foodRuleListEl.querySelectorAll('input').forEach(el => {
+    el.addEventListener('input', () => updateFoodRule(el));
+    el.addEventListener('change', () => updateFoodRule(el));
+  });
+  foodRuleListEl.querySelectorAll('.food-rule-del').forEach(el => {
+    el.addEventListener('click', () => deleteFoodRule(parseInt(el.dataset.index)));
+  });
+}
+
+function updateFoodRule(el) {
+  const idx = parseInt(el.dataset.index);
+  const field = el.dataset.field;
+  if (isNaN(idx) || !foodRules[idx]) return;
+  if (field === 'maxProbability') {
+    foodRules[idx].maxProbability = clampNum(parseFloat(el.value) || 0.1, 0.1, 100);
+  } else if (field === 'satiety') {
+    foodRules[idx].satiety = Math.round(clampNum(parseFloat(el.value) || 1, 1, PET_MAX_SATIETY));
+  } else if (field === 'emoji') {
+    foodRules[idx].emoji = el.value.trim() || '🍱';
+  } else if (field === 'name') {
+    foodRules[idx].name = el.value.trim() || '食物';
+  } else if (field === 'color') {
+    foodRules[idx].color = el.value;
+  }
+}
+
+function readFoodRulesFromEditor() {
+  const rules = [];
+  foodRuleListEl.querySelectorAll('.food-rule-row').forEach(row => {
+    const maxProbability = row.querySelector('.food-prob')?.value;
+    const emoji = row.querySelector('.food-emoji')?.value;
+    const name = row.querySelector('.food-name')?.value;
+    const satiety = row.querySelector('.food-satiety')?.value;
+    const color = row.querySelector('.food-color')?.value;
+    rules.push({ maxProbability, emoji, name, satiety, color });
+  });
+  return normalizeFoodRules(rules);
+}
+
+function addFoodRule() {
+  foodRules.push({ maxProbability: 100, name: '新食物', emoji: '🍱', satiety: 18, color: '#60a5fa' });
+  foodRules = normalizeFoodRules(foodRules);
+  renderFoodRuleEditor();
+}
+
+function deleteFoodRule(index) {
+  if (foodRules.length <= 1) {
+    toastShake('至少保留 1 个食物档位');
+    return;
+  }
+  foodRules.splice(index, 1);
+  foodRules = normalizeFoodRules(foodRules);
+  renderFoodRuleEditor();
+}
+
+function resetFoodRules() {
+  foodRules = defaultFoodRules();
+  renderFoodRuleEditor();
+}
+
+function resetPetSatiety() {
+  pet = { ...normalizePet(pet), satiety: PET_MAX_SATIETY, updatedAt: Date.now() };
+  petNameInput.value = pet.name;
+  petHintText = '饱腹值已重置';
+  petHintUntil = Date.now() + 3000;
+  savePet(pet);
+  renderPet();
+  showPetBubble('元气满满！');
 }
 
 function renderPrizeEditor() {
@@ -2864,9 +4141,16 @@ function saveAndClose() {
   saveTitle(newTitle);
   titleEl.textContent = newTitle;
 
+  snapshotPet();
+  pet.name = petNameInput.value.trim().slice(0, 12) || '小乖';
+  savePet(pet);
+  foodRules = readFoodRulesFromEditor();
+  saveFoodRules(foodRules);
+
   savePrizes(prizes);
   closeAdmin();
   drawWheel(currentAngle);
+  renderPet();
 }
 
 // ==================== 事件绑定 ====================
@@ -2885,12 +4169,16 @@ backdrop.addEventListener('click', closeAdmin);
 btnAdd.addEventListener('click', addPrize);
 btnEqual.addEventListener('click', equalizeWeights);
 btnSave.addEventListener('click', saveAndClose);
+btnAddFoodRule.addEventListener('click', addFoodRule);
+btnResetFoodRules.addEventListener('click', resetFoodRules);
+btnResetPetSatiety.addEventListener('click', resetPetSatiety);
 btnClearHistory.addEventListener('click', clearHistory);
 btnShowStats.addEventListener('click', showStats);
 statsClose.addEventListener('click', hideStats);
 statsOverlay.addEventListener('click', hideStats);
 toastCloseBtn.addEventListener('click', hideToast);
 toastOverlay.addEventListener('click', hideToast);
+petStage.addEventListener('click', patPet);
 
 document.addEventListener('keydown', (e) => {
   if (e.code === 'Escape') {
@@ -2907,7 +4195,10 @@ async function init() {
   resizeWheel();
   drawWheel(currentAngle);
   renderHistory();
+  renderFeedHistory();
   updateStats();
+  renderPet();
+  startPetTimers();
   // 每 15 秒同步其他用户的更改
   setInterval(async () => {
     if (adminPanel.classList.contains('open')) return;
@@ -2915,12 +4206,17 @@ async function init() {
     if (!remote || !Array.isArray(remote.prizes) || remote.prizes.length < 2) return;
     prizes = remote.prizes;
     history = remote.history || [];
+    feedHistory = Array.isArray(remote.feedHistory) ? remote.feedHistory : [];
     stats = remote.stats || { total: 0, wins: 0 };
     customTitle = remote.title || DEFAULT_TITLE;
+    pet = normalizePet(remote.pet);
+    foodRules = normalizeFoodRules(remote.foodRules);
     titleEl.textContent = customTitle;
     drawWheel(currentAngle);
     renderHistory();
+    renderFeedHistory();
     updateStats();
+    renderPet();
   }, 15000);
 }
 
