@@ -2457,15 +2457,26 @@ canvas#wheel {
 }
 
 @media (max-width: 900px) {
+  .wheel-section,
   .pet-section {
     width: 100%;
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+  .history-section {
+    width: 100%;
+    flex: 0 0 auto;
     min-height: 0;
   }
   .pet-stage { height: 236px; }
 }
 
 @media (max-width: 680px) {
-  .history-section { max-height: 360px; }
+  .history-section {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
   .pet-section { padding: 14px; border-radius: 28px; }
   .pet-stage { height: 218px; border-radius: 24px; }
   .pet-pixel-wrap { width: 152px; height: 152px; }
@@ -2483,11 +2494,21 @@ canvas#wheel {
     padding: 0 7px;
   }
   .records-block,
-  .feed-history-block { flex: none; }
+  .feed-history-block {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
   .feed-history-block {
     margin-top: 10px;
     padding-top: 10px;
   }
+  #historyList,
+  #feedHistoryList {
+    flex: 0 0 auto;
+    min-height: 42px;
+    overflow-y: auto;
+  }
+  #historyList { max-height: 150px; }
   #feedHistoryList { max-height: 130px; }
   .feed-history-item { padding: 8px 9px; }
 }
