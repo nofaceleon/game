@@ -9,10 +9,12 @@ async function init() {
   updateStats();
   renderShop();
   renderPet();
+  renderWork();
   startPetTimers();
+  startWorkTimers();
   // 每 15 秒同步其他用户的更改
   setInterval(async () => {
-    if (adminPanel.classList.contains('open') || shopAdminPanel.classList.contains('open')) return;
+    if (adminPanel.classList.contains('open') || shopAdminPanel.classList.contains('open') || workBusy) return;
     const remote = await dbGet();
     if (!remote || !Array.isArray(remote.prizes) || remote.prizes.length < 2) return;
     applyRemotePayload(remote);

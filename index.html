@@ -14,6 +14,8 @@
 <link rel="stylesheet" href="./assets/css/stats.css">
 <link rel="stylesheet" href="./assets/css/pet.css">
 <link rel="stylesheet" href="./assets/css/shop.css">
+<link rel="stylesheet" href="./assets/css/work.css">
+<link rel="stylesheet" href="./assets/css/coins.css">
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -105,6 +107,31 @@
     </div>
   </div>
 
+  <div class="work-section" id="workSection" aria-label="宠物打工模块">
+    <div class="work-card-head">
+      <div>
+        <span class="work-eyebrow">Pet Jobs</span>
+        <span class="work-title">宠物打工</span>
+      </div>
+      <span class="work-seal" id="workStatusBadge">空闲</span>
+    </div>
+    <div class="work-current-card" id="workCurrentCard"></div>
+    <div class="work-picker-block">
+      <div class="work-picker-label">选择时长</div>
+      <div class="work-duration-list" id="workDurationList"></div>
+    </div>
+    <div class="work-picker-block">
+      <div class="work-picker-label">选择岗位</div>
+      <div class="work-job-list" id="workJobList"></div>
+    </div>
+    <div class="work-reward-preview" id="workRewardPreview">预计工资计算中...</div>
+    <div class="work-actions">
+      <button class="work-action primary" id="btnStartWork" type="button">派出打工</button>
+      <button class="work-action primary" id="btnClaimWork" type="button">领取工资</button>
+      <button class="work-action ghost" id="btnRecallWork" type="button">提前召回</button>
+    </div>
+  </div>
+
   <div class="inventory-section" id="inventoryView" aria-label="背包模块">
     <div class="shop-head">
       <div>
@@ -115,6 +142,19 @@
     </div>
     <div class="shop-inventory-summary" id="inventorySummary">背包加载中...</div>
     <div class="shop-list" id="inventoryList"></div>
+  </div>
+
+  <div class="coin-section" id="coinFlowSection" aria-label="金币流水模块">
+    <div class="coin-card-head">
+      <div>
+        <span class="coin-eyebrow">Coin Ledger</span>
+        <span class="coin-title">金币流水</span>
+      </div>
+      <span class="coin-seal" id="coinFlowBalance">金币 0</span>
+    </div>
+    <div class="coin-flow-list" id="coinFlowList">
+      <span class="coin-flow-empty">暂无金币流水</span>
+    </div>
   </div>
 
   <div class="history-section" id="historyWrap">
@@ -286,6 +326,7 @@
 <script defer src="./assets/js/ui.js"></script>
 <script defer src="./assets/js/shop.js"></script>
 <script defer src="./assets/js/pet.js"></script>
+<script defer src="./assets/js/work.js"></script>
 <script defer src="./assets/js/effects.js"></script>
 <script defer src="./assets/js/admin.js"></script>
 <script defer src="./assets/js/events.js"></script>

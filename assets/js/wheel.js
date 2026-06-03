@@ -327,7 +327,7 @@ function startSpin() {
       const won = prizes[idx];
       stats.total++;
       if (won.name !== '谢谢参与' && won.name !== '再来一次') stats.wins++;
-      const coinReward = grantCoinReward(rollCoinReward());
+      const coinReward = grantCoinReward(rollCoinReward(), won.name);
       saveStats(stats);
       updateStats();
       showResult(won, idx, () => feedPetWithPrize(won), coinReward);

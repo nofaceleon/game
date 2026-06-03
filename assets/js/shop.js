@@ -6,6 +6,70 @@ function formatCoins(value) {
   return Math.round(clampNum(value, 0, 999999)).toLocaleString('zh-CN');
 }
 
+function formatCoinAmount(value) {
+  const amount = Math.round(Number(value || 0));
+  const sign = amount > 0 ? '+' : '';
+  return `${sign}${formatCoins(Math.abs(amount))}`;
+}
+
+function formatCoinFlowTime(ts) {
+  const d = new Date(ts);
+  return d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+function getCoinFlowVisual(entry) {
+  if (entry.title === '管理调整') return { emoji: '⚙️', color: '#94a3b8' };
+  if (entry.amount > 0) return { emoji: '🪙', color: '#fbbf24' };
+  return { emoji: '💸', color: '#fb923c' };
+}
+
+function addCoinHistory(amount, title, note = '') {
+  const value = Math.round(clampNum(amount, -999999, 999999));
+  if (value === 0) return;
+  wallet = normalizeWallet(wallet, shopConfig);
+  coinHistory = normalizeCoinHistory(coinHistory);
+  const now = Date.now();
+  coinHistory.unshift({
+    id: `coin_${now}_${Math.random().toString(36).slice(2, 7)}`,
+    type: value > 0 ? 'income' : 'expense',
+    title,
+    note,
+    amount: value,
+    balance: wallet.coins,
+    createdAt: now,
+  });
+  if (coinHistory.length > 50) coinHistory.length = 50;
+  saveCoinHistory(coinHistory);
+  renderCoinHistory();
+}
+
+function renderCoinHistory() {
+  if (!coinFlowList || !coinFlowBalance) return;
+  wallet = normalizeWallet(wallet, shopConfig);
+  coinHistory = normalizeCoinHistory(coinHistory);
+  coinFlowBalance.textContent = `金币 ${formatCoins(wallet.coins)}`;
+  if (coinHistory.length === 0) {
+    coinFlowList.innerHTML = '<span class="coin-flow-empty">暂无金币流水<br>抽奖、购买、出售和打工都会记录在这里</span>';
+    return;
+  }
+  coinFlowList.innerHTML = coinHistory.map(entry => {
+    const visual = getCoinFlowVisual(entry);
+    const note = entry.note ? `${entry.note} · 余额 ${formatCoins(entry.balance)}` : `余额 ${formatCoins(entry.balance)}`;
+    const directionClass = entry.amount > 0 ? 'income' : 'expense';
+    return `<div class="coin-flow-item ${directionClass}">
+      <span class="coin-flow-icon" style="--coin-color:${visual.color}">${escHtml(visual.emoji)}</span>
+      <span class="coin-flow-main">
+        <span class="coin-flow-title">${escHtml(entry.title)}</span>
+        <span class="coin-flow-note">${escHtml(note)}</span>
+      </span>
+      <span class="coin-flow-side">
+        <span class="coin-flow-amount">${formatCoinAmount(entry.amount)}</span>
+        <span class="coin-flow-time">${formatCoinFlowTime(entry.createdAt)}</span>
+      </span>
+    </div>`;
+  }).join('');
+}
+
 function renderSharedState() {
   titleEl.textContent = customTitle;
   drawWheel(currentAngle);
@@ -14,6 +78,8 @@ function renderSharedState() {
   updateStats();
   renderPet();
   renderShop();
+  renderWork();
+  renderCoinHistory();
 }
 
 async function refreshSharedPayload(render = true) {
@@ -85,6 +151,7 @@ function renderShop() {
 
   renderShopList();
   renderInventoryList();
+  renderCoinHistory();
 }
 
 function renderShopList() {
@@ -176,6 +243,7 @@ function buyShopItem(itemId) {
     if (item.type === 'prop') return toastShake('道具暂未开放');
     if (wallet.coins < item.price) return toastShake('金币不足');
     wallet.coins -= item.price;
+    addCoinHistory(-item.price, '商城购买', item.name);
     addInventoryItem(item.id, 1);
     await persistNow();
   });
@@ -236,8 +304,8 @@ function sellInventoryItem(itemId) {
     const sellPrice = Math.floor(item.price * shopConfig.sellRate);
     removeInventoryItem(item.id, 1);
     wallet.coins = Math.round(clampNum(wallet.coins + sellPrice, 0, 999999));
+    addCoinHistory(sellPrice, '背包出售', item.name);
     await persistNow();
-    toastShake(`已出售 +${sellPrice} 金币`);
   });
 }
 
@@ -379,8 +447,11 @@ function resetShopItems() {
 }
 
 async function saveShopConfigAndClose() {
+  const previousCoins = normalizeWallet(wallet, shopConfig).coins;
   shopConfig = readShopConfigFromEditor();
   wallet = normalizeWallet({ coins: shopCurrentCoinsInput.value }, shopConfig);
+  const coinDelta = wallet.coins - previousCoins;
+  addCoinHistory(coinDelta, '管理调整', '商城配置面板');
   saveShopConfig(shopConfig);
   saveWallet(wallet);
   await persistNow();
@@ -399,11 +470,12 @@ function rollCoinReward() {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-function grantCoinReward(amount) {
+function grantCoinReward(amount, sourceName = '幸运转盘') {
   const reward = Math.round(clampNum(amount, 0, 999999));
   if (reward <= 0) return 0;
   wallet = normalizeWallet(wallet, shopConfig);
   wallet.coins = Math.round(clampNum(wallet.coins + reward, 0, 999999));
+  addCoinHistory(reward, '抽奖掉落', sourceName);
   saveWallet(wallet);
   renderShop();
   return reward;

@@ -29,6 +29,17 @@ inventoryListEl.addEventListener('click', (e) => {
   if (useBtn) useInventoryItem(useBtn.dataset.useItem);
   if (sellBtn) sellInventoryItem(sellBtn.dataset.sellItem);
 });
+workDurationList.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-work-duration]');
+  if (btn) setWorkDuration(btn.dataset.workDuration);
+});
+workJobList.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-work-job]');
+  if (btn) setWorkJob(btn.dataset.workJob);
+});
+btnStartWork.addEventListener('click', startPetWork);
+btnClaimWork.addEventListener('click', claimPetWork);
+btnRecallWork.addEventListener('click', recallPetWork);
 btnShopAdmin.addEventListener('click', openShopAdmin);
 btnShopClose.addEventListener('click', closeShopAdmin);
 shopBackdrop.addEventListener('click', closeShopAdmin);

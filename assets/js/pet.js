@@ -1,6 +1,6 @@
 ﻿// ==================== 像素宠物系统 ====================
 const PET_STATE_CLASSES = ['pet-state-sick', 'pet-state-starving', 'pet-state-hungry', 'pet-state-normal', 'pet-state-happy', 'pet-state-full'];
-const PET_EFFECT_CLASSES = ['pet-riding-bike'];
+const PET_EFFECT_CLASSES = ['pet-riding-bike', 'pet-working', 'pet-work-complete'];
 const PET_COLORS = {
   outline: '#5b3428',
   outlineSoft: '#7a4633',
@@ -278,11 +278,18 @@ function renderPet() {
   const mood = getPetMood(satiety);
   const satietyRounded = Math.round(satiety);
   const ridingBike = hasEquippedDecorPattern('bike');
+  const activeWork = typeof getActivePetWork === 'function' ? getActivePetWork() : null;
 
   petSection.classList.remove(...PET_STATE_CLASSES);
   petSection.classList.remove(...PET_EFFECT_CLASSES);
   petSection.classList.add(`pet-state-${mood.key}`);
-  if (ridingBike) petSection.classList.add('pet-riding-bike');
+  if (ridingBike && !activeWork) petSection.classList.add('pet-riding-bike');
+  if (activeWork) {
+    petSection.classList.add(activeWork.complete ? 'pet-work-complete' : 'pet-working');
+    petSection.dataset.workJob = activeWork.job.id;
+  } else {
+    petSection.removeAttribute('data-work-job');
+  }
   petNameDisplay.textContent = pet.name;
   petMoodBadge.textContent = mood.label;
   petSatietyValue.textContent = `${satietyRounded}%`;
@@ -292,9 +299,10 @@ function renderPet() {
   petSatietyFill.style.setProperty('--pet-bar-glow', barColor.glow);
   petSatietyFill.style.filter = '';
   petTimeLeft.textContent = formatPetTimeLeft(satiety);
-  petFoodHint.textContent = Date.now() < petHintUntil ? petHintText : ridingBike ? '它正在骑粉色小车' : mood.idle;
-  petStatusText.textContent = mood.text;
-  renderPetSprite(mood.key);
+  const workHint = typeof getPetWorkHint === 'function' ? getPetWorkHint() : '';
+  petFoodHint.textContent = Date.now() < petHintUntil ? petHintText : workHint || (ridingBike ? '它正在骑粉色小车' : mood.idle);
+  petStatusText.textContent = workHint ? `${mood.text} ${workHint}` : mood.text;
+  renderPetSprite(activeWork ? activeWork.complete ? 'work-complete' : 'working' : mood.key);
   renderPetAdminStatus();
 }
 
@@ -475,6 +483,23 @@ function drawFace(grid, state, colors) {
     fillRectPx(grid, 10, 12, 3, 1, colors.sleepy);
     return;
   }
+  if (state === 'working') {
+    fillRectPx(grid, 8, 8, 2, 2, colors.eye);
+    fillRectPx(grid, 14, 8, 2, 2, colors.eye);
+    setPixel(grid, 8, 8, '#ffffff');
+    setPixel(grid, 14, 8, '#ffffff');
+    fillRectPx(grid, 10, 12, 3, 1, colors.eye);
+    setPixel(grid, 16, 6, '#60a5fa');
+    setPixel(grid, 16, 7, '#60a5fa');
+    return;
+  }
+  if (state === 'work-complete') {
+    setPixel(grid, 8, 9, colors.eye); setPixel(grid, 9, 10, colors.eye); setPixel(grid, 10, 9, colors.eye);
+    setPixel(grid, 13, 9, colors.eye); setPixel(grid, 14, 10, colors.eye); setPixel(grid, 15, 9, colors.eye);
+    setPixel(grid, 7, 11, colors.cheek); setPixel(grid, 15, 11, colors.cheek);
+    setPixel(grid, 10, 12, colors.eye); setPixel(grid, 11, 13, colors.eye); setPixel(grid, 12, 13, colors.eye); setPixel(grid, 13, 12, colors.eye);
+    return;
+  }
   if (blink) {
     fillRectPx(grid, 8, 9, 3, 1, colors.eye);
     fillRectPx(grid, 13, 9, 3, 1, colors.eye);
@@ -496,10 +521,46 @@ function drawFace(grid, state, colors) {
   setPixel(grid, 7, 11, colors.cheek); setPixel(grid, 15, 11, colors.cheek);
 }
 
+function drawWorkOutfit(grid, state, colors) {
+  const helmet = state === 'work-complete' ? '#facc15' : '#f59e0b';
+  const helmetLight = state === 'work-complete' ? '#fef3c7' : '#fde68a';
+  fillRectPx(grid, 7, 2, 9, 2, colors.outline);
+  fillRectPx(grid, 8, 1, 7, 3, helmet);
+  fillRectPx(grid, 10, 1, 3, 1, helmetLight);
+  fillRectPx(grid, 6, 5, 11, 1, colors.outlineSoft);
+  fillRectPx(grid, 7, 4, 10, 1, helmet);
+
+  fillRectPx(grid, 7, 14, 9, 5, colors.outlineSoft);
+  fillRectPx(grid, 8, 14, 7, 5, '#2563eb');
+  fillRectPx(grid, 10, 14, 3, 5, '#3b82f6');
+  fillRectPx(grid, 8, 15, 1, 3, '#fef3c7');
+  fillRectPx(grid, 14, 15, 1, 3, '#fef3c7');
+  setPixel(grid, 11, 16, '#facc15');
+
+  fillRectPx(grid, 16, 15, 5, 4, '#7c2d12');
+  fillRectPx(grid, 17, 16, 4, 3, '#b45309');
+  fillRectPx(grid, 17, 14, 3, 1, '#7c2d12');
+  setPixel(grid, 18, 17, '#facc15');
+
+  if (state === 'work-complete') {
+    fillEllipsePx(grid, 18, 5, 3, 3, colors.outlineSoft);
+    fillEllipsePx(grid, 18, 5, 2, 2, '#facc15');
+    setPixel(grid, 18, 4, '#fef3c7');
+    fillRectPx(grid, 3, 13, 3, 4, '#facc15');
+    fillRectPx(grid, 4, 14, 2, 3, '#fef3c7');
+  } else {
+    fillRectPx(grid, 3, 14, 4, 1, '#94a3b8');
+    fillRectPx(grid, 4, 15, 2, 4, '#64748b');
+    setPixel(grid, 2, 13, '#facc15');
+    setPixel(grid, 5, 12, '#facc15');
+  }
+}
+
 function buildPetPixels(state) {
   const grid = createPixelCanvas();
   const colors = { ...PET_COLORS };
-  applyPetAppearancePalette(colors);
+  const isWorkState = state === 'working' || state === 'work-complete';
+  if (!isWorkState) applyPetAppearancePalette(colors);
   if (state === 'sick') {
     colors.body = '#9ca3af';
     colors.bodyLight = '#d1d5db';
@@ -560,12 +621,14 @@ function buildPetPixels(state) {
     setPixel(grid, 17, 6, '#86efac');
   }
   drawFace(grid, state, colors);
-  applyDecorLayers(grid, state);
+  if (isWorkState) drawWorkOutfit(grid, state, colors);
+  else applyDecorLayers(grid, state);
   return grid;
 }
 
 function renderPetSprite(state) {
-  const appearanceKey = JSON.stringify(getEquippedDecorItems().map(item => ({ id: item.id, effect: item.effect })));
+  const isWorkState = state === 'working' || state === 'work-complete';
+  const appearanceKey = isWorkState ? 'work-only' : JSON.stringify(getEquippedDecorItems().map(item => ({ id: item.id, effect: item.effect })));
   const key = `${state}-${petBlinking ? 'blink' : 'open'}-${appearanceKey}`;
   if (currentPetSpriteKey === key) return;
   currentPetSpriteKey = key;

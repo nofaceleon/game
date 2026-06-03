@@ -68,6 +68,20 @@ const DEFAULT_SHOP_ITEMS = [
   { id: 'prop_lucky_ticket', type: 'prop', name: '幸运券', emoji: '🎟️', price: 100, enabled: true, description: '道具功能预留，暂未开放。', effect: {} },
 ];
 
+const WORK_DURATIONS = [
+  { id: '30m', label: '30分钟', durationMs: 30 * 60 * 1000, rewardMin: 20, rewardMax: 45 },
+  { id: '4h', label: '4小时', durationMs: 4 * 60 * 60 * 1000, rewardMin: 130, rewardMax: 230 },
+  { id: '8h', label: '8小时', durationMs: 8 * 60 * 60 * 1000, rewardMin: 280, rewardMax: 480, satietyWarn: 75 },
+];
+
+const WORK_JOBS = [
+  { id: 'lucky_welcome', name: '招财迎宾', emoji: '🧧', color: '#f97316', minMultiplier: .9, maxMultiplier: 1.05, description: '在转盘旁招呼好运，稳定赚点辛苦钱。' },
+  { id: 'cloud_delivery', name: '云朵快递', emoji: '☁️', color: '#60a5fa', minMultiplier: 1, maxMultiplier: 1.15, description: '给奖品和食物跑腿送货，收入比较均衡。' },
+  { id: 'shop_helper', name: '商城帮工', emoji: '🛒', color: '#34d399', minMultiplier: 1.05, maxMultiplier: 1.2, description: '整理货架、贴标签，和金币经济最搭。' },
+  { id: 'stardust_hunt', name: '星尘寻宝', emoji: '🔎', color: '#a78bfa', minMultiplier: .65, maxMultiplier: 1.8, description: '去星空里捡金币，收入波动很大。' },
+  { id: 'night_watch', name: '夜巡守护', emoji: '🌙', color: '#818cf8', minMultiplier: 1.1, maxMultiplier: 1.3, description: '守护转盘和小屋，长班收益更好。' },
+];
+
 function defaultPetAppearance() {
   return { equipped: { skin: null, head: null, neck: null, accessory: null } };
 }
@@ -96,6 +110,14 @@ function defaultInventory() {
   return [];
 }
 
+function defaultCoinHistory() {
+  return [];
+}
+
+function defaultWorkState() {
+  return { current: null, history: [] };
+}
+
 function defaultPayload() {
   return {
     prizes: DEFAULT_PRIZES.map(p => ({ ...p })),
@@ -107,7 +129,9 @@ function defaultPayload() {
     foodRules: defaultFoodRules(),
     wallet: defaultWallet(),
     inventory: defaultInventory(),
+    coinHistory: defaultCoinHistory(),
     shopConfig: defaultShopConfig(),
+    workState: defaultWorkState(),
   };
 }
 
@@ -128,8 +152,95 @@ async function loadAllData() {
   foodRules = fallback.foodRules;
   wallet = fallback.wallet;
   inventory = fallback.inventory;
+  coinHistory = fallback.coinHistory;
   shopConfig = fallback.shopConfig;
+  workState = fallback.workState;
   dbSet(buildPayload());
+}
+
+function clampDataNumber(value, min, max) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return min;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeWorkJobId(value) {
+  const id = String(value || '').trim();
+  return WORK_JOBS.some(job => job.id === id) ? id : WORK_JOBS[0].id;
+}
+
+function normalizeWorkDurationId(value) {
+  const id = String(value || '').trim();
+  return WORK_DURATIONS.some(duration => duration.id === id) ? id : WORK_DURATIONS[0].id;
+}
+
+function normalizeWorkCurrent(value) {
+  if (!value || typeof value !== 'object') return null;
+  const jobId = normalizeWorkJobId(value.jobId);
+  const durationId = normalizeWorkDurationId(value.durationId);
+  const duration = WORK_DURATIONS.find(item => item.id === durationId) || WORK_DURATIONS[0];
+  const startedAt = Number(value.startedAt);
+  if (!Number.isFinite(startedAt)) return null;
+  const durationMs = duration.durationMs;
+  const endsAt = Number.isFinite(Number(value.endsAt)) ? Number(value.endsAt) : startedAt + durationMs;
+  const id = String(value.id || `work_${Math.round(startedAt)}`).trim().slice(0, 64) || `work_${Math.round(startedAt)}`;
+  return {
+    id,
+    jobId,
+    durationId,
+    durationMs,
+    startedAt,
+    endsAt,
+    startSatiety: clampDataNumber(value.startSatiety, PET_MIN_SATIETY, PET_MAX_SATIETY),
+    reward: Math.round(clampDataNumber(value.reward, 0, 999999)),
+  };
+}
+
+function normalizeWorkHistory(value) {
+  if (!Array.isArray(value)) return [];
+  return value.map(entry => {
+    const raw = entry && typeof entry === 'object' ? entry : {};
+    const status = raw.status === 'recalled' ? 'recalled' : 'completed';
+    const completedAt = Number(raw.completedAt || raw.finishedAt || raw.time || Date.now());
+    return {
+      jobId: normalizeWorkJobId(raw.jobId),
+      jobName: String(raw.jobName || '宠物打工').trim().slice(0, 16) || '宠物打工',
+      emoji: String(raw.emoji || '💼').trim().slice(0, 4) || '💼',
+      durationLabel: String(raw.durationLabel || '未知时长').trim().slice(0, 12) || '未知时长',
+      reward: status === 'recalled' ? 0 : Math.round(clampDataNumber(raw.reward, 0, 999999)),
+      status,
+      completedAt: Number.isFinite(completedAt) ? completedAt : Date.now(),
+    };
+  }).slice(0, 20);
+}
+
+function normalizeWorkState(value) {
+  const raw = value && typeof value === 'object' ? value : {};
+  return {
+    current: normalizeWorkCurrent(raw.current),
+    history: normalizeWorkHistory(raw.history),
+  };
+}
+
+function normalizeCoinHistory(value) {
+  if (!Array.isArray(value)) return [];
+  return value.map(entry => {
+    const raw = entry && typeof entry === 'object' ? entry : {};
+    const amount = Math.round(clampDataNumber(raw.amount, -999999, 999999));
+    if (amount === 0) return null;
+    const createdAt = Number(raw.createdAt || raw.time || Date.now());
+    const id = String(raw.id || `coin_${Math.round(createdAt)}_${Math.abs(amount)}`).trim().slice(0, 72);
+    const type = amount > 0 ? 'income' : raw.type === 'adjust' ? 'adjust' : 'expense';
+    return {
+      id: id || `coin_${Date.now()}`,
+      type,
+      title: String(raw.title || (amount > 0 ? '金币收入' : '金币支出')).trim().slice(0, 18) || '金币流水',
+      note: String(raw.note || '').trim().slice(0, 42),
+      amount,
+      balance: Math.round(clampDataNumber(raw.balance, 0, 999999)),
+      createdAt: Number.isFinite(createdAt) ? createdAt : Date.now(),
+    };
+  }).filter(Boolean).slice(0, 50);
 }
 
 function migrateLocal(key, fallback) {
@@ -164,7 +275,9 @@ function buildPayload() {
     foodRules: normalizeFoodRules(foodRules),
     wallet: normalizeWallet(wallet, shopConfig),
     inventory: normalizeInventory(inventory),
+    coinHistory: normalizeCoinHistory(coinHistory),
     shopConfig: normalizeShopConfig(shopConfig),
+    workState: normalizeWorkState(workState),
   };
 }
 
@@ -179,6 +292,8 @@ function applyRemotePayload(remote) {
   shopConfig = normalizeShopConfig(remote.shopConfig);
   wallet = normalizeWallet(remote.wallet, shopConfig);
   inventory = normalizeInventory(remote.inventory);
+  coinHistory = normalizeCoinHistory(remote.coinHistory);
+  workState = normalizeWorkState(remote.workState);
 }
 
 async function persistNow() {
@@ -203,4 +318,6 @@ function savePet(p) { pet = normalizePet(p); debouncedSave(); }
 function saveFoodRules(rules) { foodRules = normalizeFoodRules(rules); debouncedSave(); }
 function saveWallet(w) { wallet = normalizeWallet(w, shopConfig); debouncedSave(); }
 function saveInventory(items) { inventory = normalizeInventory(items); debouncedSave(); }
+function saveCoinHistory(items) { coinHistory = normalizeCoinHistory(items); debouncedSave(); }
 function saveShopConfig(config) { shopConfig = normalizeShopConfig(config); debouncedSave(); }
+function saveWorkState(state) { workState = normalizeWorkState(state); debouncedSave(); }
