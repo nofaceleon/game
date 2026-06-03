@@ -69,6 +69,9 @@ function getWorkProgress(task, now = Date.now()) {
 }
 
 function pushWorkHistory(entry) {
+  const completedAt = Number(entry.completedAt || Date.now());
+  entry.id = entry.id || `work_${completedAt}_${Math.random().toString(36).slice(2, 7)}`;
+  entry.completedAt = completedAt;
   workState.history.unshift(entry);
   if (workState.history.length > 20) workState.history.length = 20;
 }

@@ -43,9 +43,12 @@ function addHistory(prize) {
   const d = new Date();
   const date = d.toLocaleDateString('zh-CN');
   const time = d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  const createdAt = d.getTime();
   const entry = {
+    id: `spin_${createdAt}_${Math.random().toString(36).slice(2, 7)}`,
     name: prize.name,
-    time: `${date} ${time}`
+    time: `${date} ${time}`,
+    createdAt,
   };
   history.unshift(entry);
   if (history.length > 30) history.length = 30;
@@ -73,7 +76,9 @@ function addFeedHistory(food) {
   const d = new Date();
   const date = d.toLocaleDateString('zh-CN');
   const time = d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  const createdAt = d.getTime();
   feedHistory.unshift({
+    id: `feed_${createdAt}_${Math.random().toString(36).slice(2, 7)}`,
     foodName: food.name,
     emoji: food.emoji,
     satiety: food.satiety,
@@ -81,6 +86,7 @@ function addFeedHistory(food) {
     sourceName: food.sourceName || '未知奖品',
     foodChance: Number(food.foodChance || food.chance || food.maxProbability || 0),
     time: `${date} ${time}`,
+    createdAt,
   });
   if (feedHistory.length > 30) feedHistory.length = 30;
   saveFeedHistory(feedHistory);

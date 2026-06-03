@@ -453,6 +453,8 @@ function buyShopItem(itemId) {
     wallet.coins -= item.price;
     addCoinHistory(-item.price, '商城购买', item.name);
     addInventoryItem(item.id, 1);
+    saveWallet(wallet);
+    saveInventory(inventory);
     await persistNow();
   });
 }
@@ -464,6 +466,7 @@ function useInventoryItem(itemId) {
     if (!item || getInventoryQty(itemId) <= 0) return toastShake('背包中没有该商品');
     if (item.type === 'food') {
       removeInventoryItem(item.id, 1);
+      saveInventory(inventory);
       applyPetFood({
         name: item.name,
         emoji: item.emoji,
@@ -513,6 +516,8 @@ function sellInventoryItem(itemId) {
     removeInventoryItem(item.id, 1);
     wallet.coins = Math.round(clampNum(wallet.coins + sellPrice, 0, 999999));
     addCoinHistory(sellPrice, '背包出售', item.name);
+    saveWallet(wallet);
+    saveInventory(inventory);
     await persistNow();
   });
 }
