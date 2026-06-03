@@ -2173,6 +2173,24 @@ canvas#wheel {
 .pet-state-happy .pet-spark { opacity: .85; }
 .pet-state-full .pet-pixel-wrap { animation: petSleep 4.4s ease-in-out infinite; }
 .pet-state-full .pet-zzz { animation: petZzz 3.2s ease-in-out infinite; }
+.pet-riding-bike .pet-pixel-wrap {
+  animation: petBikeRide .58s steps(2, end) infinite;
+  filter: drop-shadow(0 20px 20px rgba(236,72,153,.18)) drop-shadow(0 12px 12px rgba(15,23,42,.14));
+}
+.pet-riding-bike .pet-pixel-grid { animation: petBikeJitter .28s steps(2, end) infinite; }
+.pet-riding-bike:not(.pet-eating) .pet-stage::after {
+  left: 50%;
+  top: auto;
+  bottom: 24px;
+  width: 152px;
+  height: 24px;
+  border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='20' viewBox='0 0 64 20'%3E%3Cpath d='M0 11 C8 3 14 3 22 11 S36 19 44 11 S56 3 64 11' fill='none' stroke='%2394a3b8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 3px / 64px 20px repeat-x;
+  opacity: .76;
+  box-shadow: none;
+  transform: translateX(-50%);
+  animation: petBikeWaveRoad .72s linear infinite;
+}
 .pet-fed .pet-pixel-wrap { animation: petFeedPop .9s cubic-bezier(.18,1.5,.32,1) both; }
 .pet-eating .pet-pixel-wrap { animation: petEating 1.28s cubic-bezier(.2,1.2,.32,1) both; }
 .pet-eating .pet-pixel-grid { animation: petChew .22s steps(2) 6; }
@@ -2476,6 +2494,20 @@ canvas#wheel {
   22% { transform: translateY(-9px) rotate(-5deg) scale(1.04,.96); }
   44% { transform: translateY(-2px) rotate(5deg) scale(.98,1.03); }
   66% { transform: translateY(-6px) rotate(-2deg) scale(1.02,.98); }
+}
+@keyframes petBikeRide {
+  0%, 100% { transform: translate(0, 0) rotate(-1deg) scale(1); }
+  25% { transform: translate(-2px, -5px) rotate(1deg) scale(1.012,.99); }
+  50% { transform: translate(1px, -2px) rotate(-1deg) scale(.995,1.006); }
+  75% { transform: translate(2px, -6px) rotate(1deg) scale(1.01,.992); }
+}
+@keyframes petBikeJitter {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(1px); }
+}
+@keyframes petBikeWaveRoad {
+  0% { background-position: 0 3px; }
+  100% { background-position: -64px 3px; }
 }
 @keyframes petShadowPulse {
   0%, 100% { transform: scaleX(.82); opacity: .62; }
@@ -3550,8 +3582,10 @@ const SHOP_ITEM_TYPES = ['food', 'decor', 'prop'];
 const SHOP_TYPE_LABELS = { food: '食物', decor: '装饰', prop: '道具' };
 const DECOR_SLOTS = ['skin', 'head', 'neck', 'accessory'];
 const DECOR_SLOT_LABELS = { skin: '毛色', head: '头饰', neck: '颈饰', accessory: '配饰' };
-const DECOR_PATTERNS = ['palette', 'bow', 'scarf', 'star'];
+const DECOR_PATTERNS = ['palette', 'bow', 'scarf', 'star', 'bike'];
+const SHOP_CATALOG_VERSION = 2;
 const DEFAULT_SHOP_CONFIG = {
+  catalogVersion: SHOP_CATALOG_VERSION,
   initialCoins: 200,
   coinDropChance: 50,
   coinMin: 1,
@@ -3566,6 +3600,7 @@ const DEFAULT_SHOP_ITEMS = [
   { id: 'decor_cream_fur', type: 'decor', name: '奶油毛色', emoji: '🍦', price: 220, enabled: true, description: '把宠物换成柔和奶油色。', effect: { slot: 'skin', pattern: 'palette', color: '#ffd29d', secondaryColor: '#fff1cf', appearance: { palette: { body: '#ffd29d', bodyLight: '#fff1cf', bodyDark: '#e9a36d', ear: '#f9b6cf' } } } },
   { id: 'decor_strawberry_bow', type: 'decor', name: '草莓蝴蝶结', emoji: '🎀', price: 150, enabled: true, description: '戴在耳边的小蝴蝶结。', effect: { slot: 'head', pattern: 'bow', color: '#ff5d8f', secondaryColor: '#ffd1dc' } },
   { id: 'decor_blue_scarf', type: 'decor', name: '蓝莓围巾', emoji: '🧣', price: 180, enabled: true, description: '一条软乎乎的蓝色围巾。', effect: { slot: 'neck', pattern: 'scarf', color: '#38bdf8', secondaryColor: '#0ea5e9' } },
+  { id: 'decor_pink_bicycle', type: 'decor', name: '自行车（粉色）', emoji: '🚲', price: 260, enabled: true, description: '粉色像素小自行车，装备后停在宠物脚边。', effect: { slot: 'accessory', pattern: 'bike', color: '#ff7ab6', secondaryColor: '#ffd1e8' } },
   { id: 'prop_lucky_ticket', type: 'prop', name: '幸运券', emoji: '🎟️', price: 100, enabled: true, description: '道具功能预留，暂未开放。', effect: {} },
 ];
 
@@ -4761,6 +4796,7 @@ function grantCoinReward(amount) {
 
 // ==================== 像素宠物系统 ====================
 const PET_STATE_CLASSES = ['pet-state-sick', 'pet-state-starving', 'pet-state-hungry', 'pet-state-normal', 'pet-state-happy', 'pet-state-full'];
+const PET_EFFECT_CLASSES = ['pet-riding-bike'];
 const PET_COLORS = {
   outline: '#5b3428',
   outlineSoft: '#7a4633',
@@ -4895,21 +4931,35 @@ function normalizeShopItems(items) {
   });
 }
 
+function mergeMissingDefaultShopItems(items) {
+  const normalized = normalizeShopItems(items);
+  const seen = new Set(normalized.map(item => item.id));
+  defaultShopItems().forEach(item => {
+    if (!seen.has(item.id)) normalized.push(item);
+  });
+  return normalized;
+}
+
 function normalizeShopConfig(value) {
   const raw = value && typeof value === 'object' ? value : {};
+  const rawCatalogVersion = Math.round(clampNum(raw.catalogVersion ?? 1, 1, SHOP_CATALOG_VERSION));
   const initialCoins = Math.round(clampNum(raw.initialCoins ?? DEFAULT_SHOP_CONFIG.initialCoins, 0, 999999));
   let coinMin = Math.round(clampNum(raw.coinMin ?? DEFAULT_SHOP_CONFIG.coinMin, 0, 999999));
   let coinMax = Math.round(clampNum(raw.coinMax ?? DEFAULT_SHOP_CONFIG.coinMax, 0, 999999));
   if (coinMax < coinMin) [coinMin, coinMax] = [coinMax, coinMin];
   const rawSellRate = Number(raw.sellRate ?? DEFAULT_SHOP_CONFIG.sellRate);
   const sellRate = clampNum(rawSellRate > 1 ? rawSellRate / 100 : rawSellRate, 0, 1);
+  const items = Array.isArray(raw.items)
+    ? rawCatalogVersion < SHOP_CATALOG_VERSION ? mergeMissingDefaultShopItems(raw.items) : normalizeShopItems(raw.items)
+    : defaultShopItems();
   return {
+    catalogVersion: SHOP_CATALOG_VERSION,
     initialCoins,
     coinDropChance: clampNum(raw.coinDropChance ?? DEFAULT_SHOP_CONFIG.coinDropChance, 0, 100),
     coinMin,
     coinMax,
     sellRate,
-    items: Array.isArray(raw.items) ? normalizeShopItems(raw.items) : defaultShopItems(),
+    items,
   };
 }
 
@@ -5023,9 +5073,12 @@ function renderPet() {
   const satiety = getCurrentPetSatiety();
   const mood = getPetMood(satiety);
   const satietyRounded = Math.round(satiety);
+  const ridingBike = hasEquippedDecorPattern('bike');
 
   petSection.classList.remove(...PET_STATE_CLASSES);
+  petSection.classList.remove(...PET_EFFECT_CLASSES);
   petSection.classList.add(`pet-state-${mood.key}`);
+  if (ridingBike) petSection.classList.add('pet-riding-bike');
   petNameDisplay.textContent = pet.name;
   petMoodBadge.textContent = mood.label;
   petSatietyValue.textContent = `${satietyRounded}%`;
@@ -5035,7 +5088,7 @@ function renderPet() {
   petSatietyFill.style.setProperty('--pet-bar-glow', barColor.glow);
   petSatietyFill.style.filter = '';
   petTimeLeft.textContent = formatPetTimeLeft(satiety);
-  petFoodHint.textContent = Date.now() < petHintUntil ? petHintText : mood.idle;
+  petFoodHint.textContent = Date.now() < petHintUntil ? petHintText : ridingBike ? '它正在骑粉色小车' : mood.idle;
   petStatusText.textContent = mood.text;
   renderPetSprite(mood.key);
   renderPetAdminStatus();
@@ -5100,6 +5153,10 @@ function getEquippedDecorItems() {
   return DECOR_SLOTS.map(slot => getShopItemById(equipped[slot])).filter(item => item && item.type === 'decor');
 }
 
+function hasEquippedDecorPattern(pattern) {
+  return getEquippedDecorItems().some(item => item.effect?.pattern === pattern);
+}
+
 function applyPetAppearancePalette(colors) {
   getEquippedDecorItems().forEach(item => {
     const effect = item.effect || {};
@@ -5139,6 +5196,25 @@ function applyDecorPixels(grid, item, state) {
     fillRectPx(grid, 8, y, 8, 1, color);
     fillRectPx(grid, 14, y + 1, 2, 4, color);
     setPixel(grid, 15, y + 2, secondary);
+    return;
+  }
+
+  if (effect.pattern === 'bike') {
+    const dark = '#4a2f45';
+    const tire = '#2f2630';
+    const wheel = '#fff5fb';
+    const drawWheel = (cx0, cy0) => {
+      [[0,-2],[-1,-1],[0,-1],[1,-1],[-2,0],[-1,0],[1,0],[2,0],[-1,1],[0,1],[1,1],[0,2]].forEach(([dx, dy]) => setPixel(grid, cx0 + dx, cy0 + dy, tire));
+      [[0,-1],[-1,0],[0,0],[1,0],[0,1]].forEach(([dx, dy]) => setPixel(grid, cx0 + dx, cy0 + dy, wheel));
+      setPixel(grid, cx0, cy0, secondary);
+    };
+    drawWheel(4, 18);
+    drawWheel(17, 18);
+    [[6,18],[7,17],[8,16],[9,16],[10,17],[11,18],[12,17],[13,16],[14,16],[15,17],[16,18],[8,18],[9,18],[10,18],[11,18],[12,18],[13,18],[14,18],[15,18]].forEach(([x, y]) => setPixel(grid, x, y, color));
+    [[8,15],[9,15],[10,15],[10,16],[13,15],[14,14],[15,14],[16,14],[16,15]].forEach(([x, y]) => setPixel(grid, x, y, dark));
+    [[9,17],[11,17],[13,17],[15,17],[10,19],[12,19]].forEach(([x, y]) => setPixel(grid, x, y, secondary));
+    [[7,14],[8,14],[9,14],[10,14],[11,14],[12,14]].forEach(([x, y]) => setPixel(grid, x, y, '#ffd1e8'));
+    [[7,15],[12,15],[9,13],[13,13],[15,13],[17,13]].forEach(([x, y]) => setPixel(grid, x, y, color));
     return;
   }
 
