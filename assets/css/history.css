@@ -50,7 +50,6 @@
 .history-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   padding: 8px 10px;
   font-size: .8rem;
   color: var(--text-muted);
@@ -78,6 +77,14 @@
   color: var(--text-muted);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.history-item:hover .time {
+  display: none;
+}
+.history-item:hover .name {
+  overflow: visible;
+  text-overflow: clip;
 }
 .history-empty {
   text-align: center;

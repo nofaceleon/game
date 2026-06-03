@@ -63,7 +63,7 @@ function renderHistory() {
     const color = prize ? prize.color : '#888';
     return `<div class="history-item">
       <span class="dot" style="background:${color}"></span>
-      <span class="name">${escHtml(h.name)}</span>
+      <span class="name" title="${escHtml(h.name)}">${escHtml(h.name)}</span>
       <span class="time">${h.time}</span>
     </div>`;
   }).join('');
