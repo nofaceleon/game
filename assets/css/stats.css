@@ -1,0 +1,110 @@
+﻿/* ===== STATS BUTTON (in history h3) ===== */
+.history-section h3 { position: relative; }
+.btn-stats-text {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px 12px;
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .2s;
+  font-family: var(--font);
+}
+.btn-stats-text:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+/* ===== STATS DIALOG ===== */
+.stats-summary {
+  font-size: .82rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+  margin-bottom: 10px;
+  letter-spacing: .02em;
+}
+.stats-summary .num {
+  color: var(--primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+  max-height: 320px;
+  overflow-y: auto;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  overflow: hidden auto;
+}
+.stats-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  font-size: .88rem;
+  border-bottom: 1px solid var(--line);
+  transition: background .2s;
+}
+.stats-item:last-child { border-bottom: none; }
+.stats-item:hover { background: rgba(127,127,127,.08); }
+.stats-item .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.stats-item .name {
+  flex: 1;
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.stats-item .count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: .82rem;
+}
+.stats-item .percent {
+  min-width: 52px;
+  text-align: right;
+  color: var(--primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: .85rem;
+}
+.stats-empty {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 24px 8px;
+  font-size: .85rem;
+}
+
+@media (max-width: 680px) {
+  .stats-list { max-height: 240px; }
+  .stats-item { padding: 9px 10px; font-size: .82rem; }
+  .stats-item .percent { min-width: 44px; }
+  #statsDialog {
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+  }
+  #statsDialog .confirm-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}

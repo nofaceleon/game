@@ -1,28 +1,31 @@
 # 幸运大转盘游戏
 
-单文件 HTML 游戏，部署在 GitHub Pages 上。无需构建工具、npm 或后端服务。
+纯静态幸运大转盘游戏，部署在 GitHub Pages 上。无需构建工具、npm 或后端服务。
 
 ## 项目结构
 
-- `index.html`: 完整游戏文件（HTML + CSS + JS，约 4700 行）
+- `index.html`: 页面入口与 HTML 结构，使用相对路径加载静态资源
+- `assets/css/`: 样式文件，按基础布局、转盘、管理面板、历史记录、弹窗、主题、宠物、商城等模块拆分
+- `assets/js/`: 原生 JS 文件，按数据层、状态与 DOM、转盘、历史/UI、商城、宠物、特效、管理面板、事件绑定、初始化等模块拆分
 - `AGENTS.md`: 项目约束说明
 - 数据存储在 Supabase（`game_data` 表，单行 JSON `payload` 字段）
-- 无外部资源：所有视觉效果通过 CSS/Canvas/SVG 实现
+- 无本地图片/字体等外部资源：所有视觉效果通过 CSS/Canvas/SVG 实现
 
 ## 关键约束
 
 - **纯静态**: 必须能直接在 GitHub Pages 运行。不使用 Node.js、构建工具或服务器。
-- **单文件**: 所有内容保持在 `index.html` 中。未经明确同意不新增外部资源文件。
+- **零构建**: 只使用 HTML/CSS/原生 JS 和相对路径静态资源。未经明确同意不引入打包器、npm 依赖或后端服务。
 - **无密钥**: Supabase 匿名密钥是公开安全的。不提交敏感凭证。
 - **不破坏性 git**: 不执行 `git reset --hard` 或丢弃未跟踪文件，除非用户明确要求。
 
 ## 开发方式
 
-直接编辑 `index.html`。通过浏览器打开文件（或 GitHub Pages）预览。
+直接编辑 `index.html` 与 `assets/` 下的静态资源。通过浏览器打开文件（或 GitHub Pages）预览。
 
 - **CSS 主题**: 多个主题通过 CSS 自定义属性（`:root` 块）定义。新主题遵循相同模式。
 - **Supabase 数据层**: `dbGet()` / `dbSet()` 函数处理持久化。所有游戏状态存储在 `payload` JSON 中。
 - **无框架**: 纯原生 JS，不使用 React/Vue 等。
+- **加载顺序**: `index.html` 底部的 JS 引用顺序即模块依赖顺序，调整文件时必须同步检查。
 
 ## 开发约定
 

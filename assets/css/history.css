@@ -1,0 +1,117 @@
+﻿/* ===== HISTORY ===== */
+.history-section {
+  flex-shrink: 0;
+  width: min(230px, 100%);
+  background: rgba(255,255,255,.02);
+  border-radius: var(--radius);
+  padding: 18px;
+  border: 1px solid rgba(255,255,255,.05);
+  max-height: 400px;
+  overflow-y: auto;
+  align-self: stretch;
+  position: relative;
+}
+.history-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(248,181,0,.15), transparent);
+}
+.history-section h3 {
+  font-size: .92rem;
+  color: var(--gold-light);
+  margin-bottom: 12px;
+  text-align: center;
+  letter-spacing: .04em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-clear-history {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,.06);
+  color: var(--text-muted);
+  font-size: .7rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .2s;
+  flex-shrink: 0;
+}
+.btn-clear-history:hover { background: rgba(233,69,96,.25); color: var(--accent); }
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  font-size: .8rem;
+  color: var(--text-muted);
+  border-radius: 8px;
+  transition: background .2s;
+  gap: 8px;
+}
+.history-item:hover { background: rgba(255,255,255,.03); }
+.history-item .name {
+  color: #fff;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.history-item > .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.history-item .time {
+  font-size: .72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.history-empty {
+  text-align: center;
+  font-size: .78rem;
+  color: var(--text-muted);
+  padding: 24px 0;
+}
+
+/* ===== CONFETTI ===== */
+canvas#confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 200;
+}
+
+/* ===== STATS ROW ===== */
+.stats-row {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 10px;
+  font-size: .75rem;
+  color: var(--text-muted);
+}
+.stats-row span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.stats-row .num {
+  color: var(--gold-light);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 1.6em;
+  text-align: center;
+}
