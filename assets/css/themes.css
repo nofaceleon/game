@@ -28,7 +28,7 @@ body {
     radial-gradient(circle at 86% 8%, rgba(73,84,105,.12), transparent 28%),
     linear-gradient(135deg, #f8f2e8 0%, #eef0f2 52%, #fbf6ed 100%);
   color: var(--text);
-  justify-content: center;
+  justify-content: flex-start;
   padding: clamp(18px, 4vw, 44px);
 }
 
@@ -168,7 +168,7 @@ canvas#wheel {
 .stats-row .num { color: var(--primary); }
 
 .history-section {
-  width: min(290px, 100%);
+  width: min(320px, 100%);
   height: min(540px, calc(100vh - 220px));
   border-radius: var(--radius-lg);
   padding: 20px;

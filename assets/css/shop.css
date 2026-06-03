@@ -606,14 +606,15 @@
 
   .pet-section {
     width: 240px;
+    height: auto;
+    align-self: stretch;
   }
 
   .history-section {
-    width: 240px;
+    width: 280px;
   }
 
   .inventory-section,
-  .pet-section,
   .history-section {
     height: 540px;
     min-height: 540px;
