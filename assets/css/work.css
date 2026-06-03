@@ -137,23 +137,46 @@
 }
 
 .work-progress {
-  height: 16px;
+  height: 22px;
   margin-top: 10px;
   padding: 3px;
   overflow: hidden;
-  border-radius: 999px;
-  background: rgba(255,255,255,.32);
-  border: 1px solid rgba(255,255,255,.5);
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(90deg, rgba(15,23,42,.12) 0 2px, transparent 2px 12px),
+    rgba(255,255,255,.32);
+  border: 2px solid rgba(91,52,40,.52);
+  box-shadow:
+    inset 2px 2px 0 rgba(255,255,255,.42),
+    inset -2px -2px 0 rgba(15,23,42,.12),
+    0 8px 18px rgba(15,23,42,.08);
+  image-rendering: pixelated;
 }
 
 .work-progress-fill {
   width: 0%;
   height: 100%;
-  border-radius: inherit;
+  position: relative;
+  border-radius: 4px;
   background:
-    repeating-linear-gradient(90deg, rgba(255,255,255,.34) 0 6px, transparent 6px 10px),
-    linear-gradient(135deg, var(--work-color, #60a5fa), var(--primary));
-  transition: width .6s ease;
+    repeating-linear-gradient(90deg, rgba(255,255,255,.34) 0 6px, transparent 6px 9px),
+    var(--work-color, #60a5fa);
+  box-shadow:
+    inset 2px 2px 0 rgba(255,255,255,.5),
+    inset -2px -2px 0 rgba(15,23,42,.14),
+    0 0 0 1px rgba(255,255,255,.4),
+    0 0 18px rgba(0,122,255,.2);
+  transition: width .8s steps(20, end), filter .35s;
+}
+
+.work-progress-fill::after {
+  content: '';
+  position: absolute;
+  inset: 2px 3px auto 3px;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.62) 0 5px, transparent 5px 11px);
+  opacity: .82;
+  pointer-events: none;
 }
 
 .work-current-meta {
