@@ -1,0 +1,33 @@
+# 幸运大转盘游戏
+
+单文件 HTML 游戏，部署在 GitHub Pages 上。无需构建工具、npm 或后端服务。
+
+## 项目结构
+
+- `index.html`: 完整游戏文件（HTML + CSS + JS，约 4700 行）
+- `AGENTS.md`: 项目约束说明
+- 数据存储在 Supabase（`game_data` 表，单行 JSON `payload` 字段）
+- 无外部资源：所有视觉效果通过 CSS/Canvas/SVG 实现
+
+## 关键约束
+
+- **纯静态**: 必须能直接在 GitHub Pages 运行。不使用 Node.js、构建工具或服务器。
+- **单文件**: 所有内容保持在 `index.html` 中。未经明确同意不新增外部资源文件。
+- **无密钥**: Supabase 匿名密钥是公开安全的。不提交敏感凭证。
+- **不破坏性 git**: 不执行 `git reset --hard` 或丢弃未跟踪文件，除非用户明确要求。
+
+## 开发方式
+
+直接编辑 `index.html`。通过浏览器打开文件（或 GitHub Pages）预览。
+
+- **CSS 主题**: 多个主题通过 CSS 自定义属性（`:root` 块）定义。新主题遵循相同模式。
+- **Supabase 数据层**: `dbGet()` / `dbSet()` 函数处理持久化。所有游戏状态存储在 `payload` JSON 中。
+- **无框架**: 纯原生 JS，不使用 React/Vue 等。
+
+## 开发约定
+
+- 所有 UI 文本使用中文（zh-CN）
+- 移动端优先响应式：测试 680px、900px、1180px 断点
+- 像素宠物系统使用 22x22 网格，颜色定义在 `PET_COLORS`
+- 食物规则使用 `maxProbability` 作为权重（值越大越容易出现）
+- 动画使用 CSS keyframes，无外部动画库
